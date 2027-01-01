@@ -28,6 +28,10 @@ The PHP data layer is MySQL-only. `DB_DRIVER` does not switch it to SQLite.
 
 Payment, SMTP, and SMS integrations require their respective credentials. LiveKit access is disabled until `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` are configured.
 
+## cPanel deployment
+
+For the Razorhost `dev2.aisu.in` document root, `.cpanel.yml` deploys the checked-out commit to `$HOME/dev2.aisu.in/`. In cPanel Git Version Control, use **Update from Remote**, then **Deploy HEAD Commit**. The deployment sync does not delete existing files and preserves `.env` files, uploaded files, runtime data, and installed dependencies. Change the target path before using this recipe for another domain or hosting account.
+
 ## Quiz server
 
 The quiz server is an optional separate Node.js service. In `quiz-server/`, install production dependencies with `npm ci --omit=dev`, then run `node quiz-server.js` under a process manager. Configure `AISU_API_URL` to the public API base (for example, `https://your-domain.example/api`), set `QUIZ_ALLOWED_ORIGINS` to the comma-separated website origins, and optionally set `QUIZ_MAX_PARTICIPANTS` and `PORT` (default `3001`). When `NODE_ENV=production`, the server requires the API URL and origin allowlist and rejects other origins. Proxy `/socket.io/` over HTTPS/WSS to the service; the website clients use this same-origin proxy. Do not expose the service directly to the public internet.

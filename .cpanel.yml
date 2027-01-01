@@ -1,0 +1,4 @@
+---
+deployment:
+  tasks:
+    - /usr/bin/rsync -a --exclude='.git/' --exclude='.cpanel.yml' --include='backend-php/.env.example' --exclude='.env' --exclude='.env.*' --exclude='data/' --exclude='backend-php/data/' --exclude='backend-php/uploads/' --exclude='backend-php/vendor/' --exclude='quiz-server/node_modules/' --exclude='quiz-server/nodejs/' --exclude='*.log' --exclude='error_log' ./ "$HOME/dev2.aisu.in/"
