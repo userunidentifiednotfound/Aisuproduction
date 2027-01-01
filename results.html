@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Event Results | AISU – All India Students Union</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Approved AISU event results, ranked and published by the National office. Verify a participant's certificate from the same page.">
+    <link href="img/favicon.svg" rel="icon" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/aisu-custom.css?v=20261201" rel="stylesheet">
+    <style>
+        .level-badge { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+        .level-1 { background: #eef2ff; color: #3730a3; }
+        .level-2 { background: #ecfeff; color: #155e75; }
+        .level-3 { background: #fff7ed; color: #9a3412; }
+        .event-meta { font-size: .82rem; color: #6b7280; }
+        .event-id { font-family: ui-monospace, monospace; font-size: .78rem; color: #6b7280; }
+        .results-table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; }
+        .results-table td { vertical-align: middle; }
+        .rank-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; border-radius: 50%; font-weight: 800; background: #f3f4f6; color: #374151; }
+        .rank-1 { background: #fef3c7; color: #92400e; }
+        .rank-2 { background: #e5e7eb; color: #374151; }
+        .rank-3 { background: #fde8d7; color: #9a3412; }
+        /* Attractive, responsive Winner / Runner cards */
+        .award-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; height: 100%; border-radius: 24px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); box-shadow: 0 18px 44px -22px rgba(15, 23, 42, .4); overflow: hidden; transition: transform .28s ease, box-shadow .28s ease; border: 1px solid rgba(148, 163, 184, .22); }
+        .award-card:hover { transform: translateY(-6px); box-shadow: 0 28px 56px -22px rgba(15, 23, 42, .5); }
+        .award-top { width: 100%; height: 98px; position: relative; display: flex; align-items: flex-start; justify-content: flex-end; padding: 12px 14px; overflow: hidden; }
+        .award-top::before { content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%; background: rgba(255, 255, 255, .16); top: -90px; left: -50px; }
+        .award-top::after { content: ""; position: absolute; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, .12); bottom: -70px; right: -30px; }
+        .award-ribbon { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .95); color: #1e293b; font-size: .74rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 6px 16px rgba(15, 23, 42, .18); }
+        .award-avatar-wrap { margin-top: -50px; position: relative; z-index: 3; }
+        .award-avatar { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; box-shadow: 0 10px 26px rgba(15, 23, 42, .22); background: #0f172a; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.7rem; font-family: 'Saira', sans-serif; margin: 0 auto; }
+        .award-body { padding: 14px 20px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; width: 100%; }
+        .award-name { font-family: 'Saira', sans-serif; font-weight: 800; font-size: 1.12rem; color: #0f172a; margin: 0; line-height: 1.25; word-break: break-word; }
+        .award-comp { font-size: .82rem; font-weight: 700; color: var(--primary); margin: 0; }
+        .award-meta { font-size: .78rem; color: #64748b; }
+        .award-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: .72rem; font-weight: 600; }
+        @media (max-width: 575.98px) {
+            .award-top { height: 84px; }
+            .award-avatar { width: 84px; height: 84px; font-size: 1.4rem; }
+            .award-avatar-wrap { margin-top: -42px; }
+            .award-name { font-size: 1rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg aisu-navbar sticky-top">
+        <div class="container-fluid px-4 px-lg-5">
+            <a href="/" class="navbar-brand d-flex align-items-center gap-2">
+                <img src="imgnew/fiya-logo.webp" alt="FIYA Logo" style="height:32px;border-radius:6px;">
+                <img src="imgnew/aisulogo.jpg" alt="AISU Logo" style="height:34px;border-radius:6px;">
+                <div class="brand-text"><span class="orange">AISU</span><span class="white">4India</span></div>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarMain">
+                <i class="bi bi-list text-white fs-2"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <div class="navbar-nav ms-auto align-items-lg-center gap-1">
+                    <a href="/" class="nav-link-custom">Home</a>
+                    <a href="about" class="nav-link-custom">About Us</a>
+                    <a href="team" class="nav-link-custom">Our Team</a>
+                    <a href="competition" class="nav-link-custom">Competitions</a>
+                    <a href="my-account" class="nav-link-custom" id="nav-my-acct-link" style="display:none;">Dashboard</a>
+                    <script>(function(){try{const tok=localStorage.getItem('aisu_token');const u=JSON.parse(localStorage.getItem('aisu_user')||'{}');if(tok&&!(u.role==='super_admin'||u.role==='org_member'||u.admin_restricted===false)){const el=document.getElementById('nav-my-acct-link');if(el&&(u.role==='student'||u.role==='user'||u.admin_restricted))el.style.display='';}}catch(e){}})();</script>
+                    <a href="complaint" class="nav-link-custom">Complaints</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link-custom dropdown-toggle" data-bs-toggle="dropdown">Join Us</a>
+                        <div class="dropdown-menu">
+                            <a href="primary-membership" class="dropdown-item"><i class="bi bi-person-badge me-2" style="color:var(--primary)"></i>Primary Membership</a>
+                            <a href="student-membership" class="dropdown-item"><i class="bi bi-mortarboard me-2" style="color:var(--primary)"></i>Student Membership</a>
+                            <a href="affiliation" class="dropdown-item"><i class="bi bi-building me-2" style="color:var(--primary)"></i>Organization Affiliation</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex ms-3 gap-2 mt-3 mt-lg-0">
+                    <a href="login" id="nav-login" class="btn-nav-login nav-link-custom"><i class="bi bi-person-circle me-1"></i>Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Hero -->
+    <div class="page-hero">
+        <div class="container text-center position-relative" style="z-index:1;">
+            <h1 class="display-5 fw-800 text-white mb-3" style="font-family:'Saira',sans-serif;">Event
+                <span style="color:var(--primary)">Results</span></h1>
+            <p class="text-white-50 mb-3" style="max-width:560px; margin:0 auto;">
+                Ranked results approved and published by the AISU National office.
+            </p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center mb-0" style="--bs-breadcrumb-divider:'›';">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item"><a href="competition">Events</a></li>
+                    <li class="breadcrumb-item active">Results</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <section class="py-5">
+        <div class="container" style="max-width:980px;">
+
+            <div id="res-status" class="text-center text-muted py-4">Loading results…</div>
+
+            <div id="res-content" style="display:none;">
+                <div class="border rounded-4 p-4 mb-4" style="background:#fff;">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                        <div>
+                            <div class="mb-2">
+                                <span id="res-level" class="level-badge level-1">Event</span>
+                                <span id="res-id" class="event-id ms-2"></span>
+                            </div>
+                            <h2 id="res-title" class="fw-800 mb-1" style="font-family:'Saira',sans-serif;"></h2>
+                            <div class="event-meta" id="res-meta"></div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="copyResultsLink(this)">
+                                <i class="bi bi-link-45deg me-1"></i>Copy link
+                            </button>
+                            <button class="btn btn-sm" onclick="shareResultsWhatsApp()" style="background:#25D366;color:#fff;border:none;">
+                                <i class="bi bi-whatsapp me-1"></i>WhatsApp
+                            </button>
+                            <button class="btn btn-sm" onclick="shareResultsTwitter()" style="background:#1DA1F2;color:#fff;border:none;">
+                                <i class="bi bi-twitter-x me-1"></i>Twitter
+                            </button>
+                            <a href="competition" class="btn btn-sm"
+                                style="background:var(--primary);color:#fff;">All events</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive border rounded-4" style="background:#fff;">
+                    <table class="table results-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:80px" class="ps-4">Rank</th>
+                                <th>Participant</th>
+                                <th style="width:120px" class="text-end">Score</th>
+                                <th style="width:150px" class="text-end pe-4">Certificate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="res-rows"></tbody>
+                    </table>
+                </div>
+
+                <p class="small text-muted mt-3 mb-0">
+                    Entries sharing a rank scored equally. Certificates link to the AISU verification page where one has
+                    been issued.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/aisu-main.js"></script>
+    <script>
+    (function () {
+        const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+            ? 'http://localhost:8000/api'
+            : '/backend-php/api';
+
+        const LEVEL_NAMES = { 1: 'Institutional', 2: 'State', 3: 'National' };
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+            ));
+        }
+
+        function fmtDate(v) {
+            if (!v) return '';
+            const d = new Date(v);
+            if (isNaN(d)) return String(v);
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+        }
+
+        const eventId = (new URLSearchParams(location.search).get('event') || '').trim().toUpperCase();
+        const statusEl = document.getElementById('res-status');
+
+        function fail(message, hint) {
+            statusEl.innerHTML = `<div class="border rounded-4 p-5 text-center" style="background:#fff;">
+                <div style="font-size:2rem;">🔍</div>
+                <h5 class="fw-700 mt-2 mb-1">${esc(message)}</h5>
+                <p class="text-muted mb-3">${esc(hint || '')}</p>
+                <a href="competition" class="btn btn-sm" style="background:var(--primary);color:#fff;">Browse events</a>
+            </div>`;
+            statusEl.style.display = 'block';
+            document.title = 'Results not published | AISU';
+        }
+
+        async function load() {
+            if (!eventId) {
+                return fail('No event selected', 'Open an event from the events page to see its published results.');
+            }
+
+            // Try event-level awards first (/api/awards/by-event/{eventId})
+            try {
+                const awRes = await fetch(API + '/awards/by-event/' + encodeURIComponent(eventId));
+                const awJson = await awRes.json().catch(() => null);
+                const ws = (awJson && awJson.success && awJson.data && Array.isArray(awJson.data.winners)) ? awJson.data.winners : [];
+                if (ws.length) {
+                    statusEl.style.display = 'none';
+                    document.getElementById('res-content').style.display = 'block';
+                    const evTitle = awJson.data.event_title || eventId;
+                    document.title = evTitle + ' — Winners & Results | AISU';
+                    const winPhotoUrl = (fn) => !fn ? '' : (/^https?:\/\//.test(fn) ? fn : (API.replace(/\/api$/, '') + '/uploads/winners/' + encodeURIComponent(fn)));
+                    const medals = ['🥇','🥈','🥉'];
+                    const borderColors = ['#f59e0b','#94a3b8','#cd7f32'];
+                    let winnerIdx = 0, runnerIdx = 0;
+                    const getBadge = (w, rank) => {
+                        const medal = medals[rank] || '';
+                        if (w.award_type === 'runner')
+                            return `<span class="badge rounded-pill px-3 py-2" style="background:#f1f5f9;color:#334155;font-size:.78rem;">${medal} Runner-up</span>`;
+                        return `<span class="badge rounded-pill px-3 py-2" style="background:linear-gradient(135deg,#FF6F0F,#f59e0b);color:#fff;font-size:.78rem;">${medal} Winner</span>`;
+                    };
+                    const getTopBorderColor = (w, rank) => {
+                        if (rank === 0) return '#f59e0b'; // gold
+                        if (rank === 1) return '#94a3b8'; // silver
+                        if (rank === 2) return '#cd7f32'; // bronze
+                        return w.award_type === 'runner' ? '#64748b' : 'var(--primary)';
+                    };
+                    document.getElementById('res-content').innerHTML = `
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                            <div><h2 class="fw-800 mb-1" style="font-family:'Saira',sans-serif;">${esc(evTitle)}</h2><div class="text-muted small">${ws.length} Published Winner(s) &amp; Runner(s)</div></div>
+                            <a href="competition" class="btn btn-sm btn-outline-secondary">← Back to Competitions</a>
+                        </div>
+                        <div class="row g-4">${ws.map((w, rank) => {
+                            const dispName = w.team_name ? ('Team: ' + w.team_name) : (w.name || w.participant_name || 'Winner');
+                            const initials = dispName.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase() || 'W';
+                            const isRunner = w.award_type === 'runner';
+                            const medal = medals[rank] || (isRunner ? '🥈' : '🏆');
+                            const gradients = ['linear-gradient(135deg,#f59e0b,#d97706 55%,#fbbf24)', 'linear-gradient(135deg,#64748b,#94a3b8 55%,#cbd5e1)', 'linear-gradient(135deg,#b45309,#cd7f32 55%,#f0b27a)', 'linear-gradient(135deg,var(--primary),#fb923c)'];
+                            const topGrad = isRunner && rank > 2 ? 'linear-gradient(135deg,#1e293b,#334155 55%,#475569)' : gradients[rank] || gradients[3];
+                            const avatarBorder = rank === 0 ? '#f59e0b' : (rank === 1 ? '#94a3b8' : (rank === 2 ? '#cd7f32' : 'var(--primary)'));
+                            const avatar = (w.has_photo || w.photo)
+                                ? `<img class="award-avatar" src="${winPhotoUrl(w.photo)}" alt="${esc(dispName)}" style="border-color:${avatarBorder};">`
+                                : `<div class="award-avatar" style="border-color:${avatarBorder};">${esc(initials)}</div>`;
+                            const certBtn = w.has_certificate || w.certificate_id
+                                ? `<a href="cert-verify?cert=${encodeURIComponent(w.certificate_id||'')}" class="btn btn-sm mt-3" style="background:var(--primary);color:#fff;font-size:.78rem;border-radius:999px;padding:7px 18px;font-weight:600;"><i class="bi bi-patch-check me-1"></i>View Certificate</a>`
+                                : '';
+                            const metaBits = [w.institution_name || w.institution, w.state].filter(Boolean);
+                            return `
+                            <div class="col-xl-4 col-lg-4 col-md-6 col-12">
+                                <div class="award-card">
+                                    <div class="award-top" style="background:${topGrad};">
+                                        <span class="award-ribbon">${medal} ${isRunner ? 'Runner-up' : 'Winner'}</span>
+                                    </div>
+                                    <div class="award-avatar-wrap">${avatar}</div>
+                                    <div class="award-body">
+                                        <h5 class="award-name">${esc(dispName)}</h5>
+                                        <p class="award-comp">${esc(w.comp_title || w.competition_title || '')}</p>
+                                        ${w.category ? `<span class="award-chip"><i class="bi bi-tag-fill"></i>${esc(w.category)}</span>` : ''}
+                                        ${metaBits.length ? `<div class="award-meta">${esc(metaBits.join(' · '))}</div>` : ''}
+                                        ${certBtn}
+                                    </div>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                        </div>`;
+                    return;
+                }
+            } catch (e) {}
+
+            let json;
+            try {
+                const res = await fetch(API + '/events/competitions/' + encodeURIComponent(eventId) + '/leaderboard');
+                json = await res.json().catch(() => null);
+                if (!res.ok || !json || !json.success) {
+                    return fail('Results are not published',
+                        'This event has no approved result set yet, or the link is incorrect.');
+                }
+            } catch (e) {
+                return fail('Could not load results', 'Please check your connection and try again.');
+            }
+
+            const d = json.data || {};
+            const rows = Array.isArray(d.leaderboard) ? d.leaderboard : (Array.isArray(d.results) ? d.results : []);
+            if (!rows.length) return fail('No ranked entries', 'This event has no results to show yet.');
+
+            statusEl.style.display = 'none';
+            document.getElementById('res-content').style.display = 'block';
+
+            document.title = (((d.competition && d.competition.title) ? d.competition.title : (d.title || eventId))) + ' — Results | AISU';
+            document.getElementById('res-title').textContent = ((d.competition && d.competition.title) ? d.competition.title : (d.title || eventId));
+            document.getElementById('res-id').textContent = eventId;
+            const level = Number(d.event_level) || 1;
+            const badge = document.getElementById('res-level');
+            badge.textContent = LEVEL_NAMES[level] || 'Event';
+            badge.className = 'level-badge level-' + level;
+            document.getElementById('res-meta').textContent = [
+                d.event_date ? 'Held ' + fmtDate(d.event_date) : '',
+                d.published_at ? 'Published ' + fmtDate(d.published_at) : ''
+            ].filter(Boolean).join(' · ');
+
+            document.getElementById('res-rows').innerHTML = rows.map(r => {
+                const rank = Number(r.rank) || 0;
+                const cls = rank >= 1 && rank <= 3 ? ' rank-' + rank : '';
+                const score = (r.score_percent !== undefined && r.score_percent !== null && r.score_percent !== '')
+                    ? esc(r.score_percent) + '%'
+                    : (r.score !== undefined ? esc(r.score) : '');
+                const cert = r.certificate_number
+                    ? `<a class="btn btn-sm btn-outline-success" href="cert-verify?cert=${encodeURIComponent(r.certificate_number)}">
+                         <i class="bi bi-patch-check me-1"></i>Certificate</a>`
+                    : '<span class="text-muted small">—</span>';
+                return `<tr>
+                    <td class="ps-4"><span class="rank-chip${cls}">${rank || '—'}</span></td>
+                    <td>
+                      <div class="fw-600">${esc(r.name || r.participant_name || r.team_name || '')}</div>
+                      ${(r.institution || r.institution_name || r.state) ? `<div class="small text-muted">${esc([r.institution || r.institution_name, r.state].filter(Boolean).join(' · '))}</div>` : ''}
+                    </td>
+                    <td class="text-end fw-700">${score}</td>
+                    <td class="text-end pe-4">${cert}</td>
+                </tr>`;
+            }).join('');
+        }
+
+
+        window.shareResultsWhatsApp = function () {
+            const title = document.getElementById('res-title')?.textContent || 'AISU Event Results';
+            const url = window.location.href;
+            const text = encodeURIComponent(title + ' — Winners & Results\n' + url);
+            window.open('https://wa.me/?text=' + text, '_blank', 'noopener');
+        };
+        window.shareResultsTwitter = function () {
+            const title = document.getElementById('res-title')?.textContent || 'AISU Event Results';
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent(title + ' — Winners & Results | @Official_AISU');
+            window.open('https://twitter.com/intent/tweet?text=' + text + '&url=' + url, '_blank', 'noopener');
+        };
+        window.copyResultsLink = function (btn) {
+            const original = btn.innerHTML;
+            const done = () => {
+                btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Link copied';
+                setTimeout(() => { btn.innerHTML = original; }, 1600);
+            };
+            const text = location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(() => window.prompt('Copy this link:', text));
+            } else {
+                window.prompt('Copy this link:', text);
+            }
+        };
+
+        // Nav reflects the session without pretending to be the portal.
+        try {
+            const u = JSON.parse(localStorage.getItem('aisu_user') || 'null');
+            if (u && localStorage.getItem('aisu_token')) {
+                const link = document.getElementById('nav-login');
+                link.href = 'admin';
+                link.innerHTML = '<i class="bi bi-person-check me-1"></i>' + esc((u.name || 'My account').split(' ')[0]);
+            }
+        } catch (e) { }
+
+        load();
+    })();
+    </script>
+
+    <!-- Minimal footer -->
+    <footer class="text-center py-3 mt-4" style="background:#f8fafc;border-top:1px solid #e2e8f0;font-size:0.82rem;color:#64748b;">
+        <span>© 2025 AISU – All India Students Union</span>
+        <span class="mx-2">·</span>
+        <a href="privacy-policy" class="text-muted text-decoration-none">Privacy Policy</a>
+        <span class="mx-2">·</span>
+        <a href="refund-policy" class="text-muted text-decoration-none">Refund Policy</a>
+        <span class="mx-2">·</span>
+        <a href="contact" class="text-muted text-decoration-none">Contact Us</a>
+    </footer>
+<script src="js/aisu-ai-widget.js"></script>
+<script src="js/aisu-consent.js?v=20261227"></script>
+</body>
+
+</html>

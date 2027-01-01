@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Refund Policy | AISU – All India Students Union</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/aisu-custom.css?v=20261201" rel="stylesheet">
+  <style>
+    body { background: #f8fafc; }
+    .policy-hero {
+      background: linear-gradient(135deg, #0d1b2a 0%, #1e3a5f 60%, #ff6f0f22 100%);
+      padding: 56px 0 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .policy-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(255,111,15,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .policy-hero h1 { font-family: 'Saira', sans-serif; color: #fff; }
+    .policy-hero p { color: rgba(255,255,255,.65); }
+    .policy-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 4px 32px rgba(0,0,0,.08);
+      border: 1px solid #e9ecef;
+      overflow: hidden;
+    }
+    .policy-section {
+      padding: 20px 0;
+      border-bottom: 1px solid #f1f5f9;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .policy-section:last-child { border-bottom: none; }
+    .policy-section.visible { opacity: 1; transform: translateY(0); }
+    .policy-section h5 {
+      font-family: 'Saira', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0d1b2a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .policy-section h5 .sec-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+      display: flex; align-items: center; justify-content: center;
+      color: #ff6f0f;
+      font-size: .9rem;
+      flex-shrink: 0;
+    }
+    .policy-section p, .policy-section ul { color: #475569; font-size: .95rem; line-height: 1.8; margin-bottom: 0; }
+    .policy-section ul { padding-left: 1.4rem; }
+    .policy-section ul li { margin-bottom: 6px; }
+    .toc-pill {
+      display: inline-block;
+      background: #fff3e0;
+      color: #ff6f0f;
+      border: 1px solid #ffddb5;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: .78rem;
+      font-weight: 600;
+      margin: 3px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+      text-decoration: none;
+    }
+    .toc-pill:hover { background: #ff6f0f; color: #fff; }
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(32px);
+      animation: fadeInUp .6s ease forwards;
+    }
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .contact-box {
+      background: linear-gradient(135deg, #fff3e0, #fff8f3);
+      border: 1.5px solid #ffddb5;
+      border-radius: 14px;
+      padding: 20px 24px;
+    }
+    .contact-box a { color: #ff6f0f; text-decoration: none; }
+    .contact-box a:hover { text-decoration: underline; }
+    .refund-highlight {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+      border-radius: 0 8px 8px 0;
+      padding: 10px 16px;
+      margin-bottom: 10px;
+      font-size: .9rem;
+      color: #166534;
+    }
+    .refund-no {
+      background: #fef2f2;
+      border-left: 4px solid #ef4444;
+      border-radius: 0 8px 8px 0;
+      padding: 10px 16px;
+      margin-bottom: 10px;
+      font-size: .9rem;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar aisu-navbar py-2">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+        <img src="imgnew/fiya-logo.webp" alt="FIYA Logo" style="height:36px;border-radius:6px;">
+        <img src="imgnew/aisulogo.jpg" alt="AISU Logo" style="height:40px;border-radius:6px;">
+        <span class="fw-800 fs-5" style="font-family:'Saira',sans-serif;color:#fff;"><span style="color:var(--primary);">AISU</span>4India</span>
+      </a>
+      <a href="/" class="btn btn-sm btn-outline-light">← Back to Home</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="policy-hero">
+    <div class="container text-center fade-in-up" style="animation-delay:.05s">
+      <div class="mb-3">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:16px;background:rgba(255,111,15,0.15);">
+          <i class="bi bi-arrow-counterclockwise" style="font-size:2rem;color:#ff6f0f;"></i>
+        </span>
+      </div>
+      <h1 class="fw-800 mb-2">Refund Policy</h1>
+      <p class="mb-1">All India Student's Union (AISU) | aisu.in</p>
+      <p class="small mb-0"><i class="bi bi-clock me-1"></i>Last updated: 26 November 2026</p>
+    </div>
+  </div>
+
+  <main class="py-5">
+    <div class="container" style="max-width:860px;">
+
+      <!-- TOC -->
+      <div class="policy-card p-4 mb-4 fade-in-up" style="animation-delay:.15s">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <i class="bi bi-list-ul" style="color:#ff6f0f;font-size:1.1rem;"></i>
+          <span class="fw-700" style="font-family:'Saira',sans-serif;">Quick Navigation</span>
+        </div>
+        <div>
+          <a href="#sec1" class="toc-pill">1. Introduction</a>
+          <a href="#sec2" class="toc-pill">2. Donations</a>
+          <a href="#sec3" class="toc-pill">3. Membership Fees</a>
+          <a href="#sec4" class="toc-pill">4. Event Fees</a>
+          <a href="#sec5" class="toc-pill">5. Failed Transactions</a>
+          <a href="#sec6" class="toc-pill">6. How to Request</a>
+          <a href="#sec7" class="toc-pill">7. Processing</a>
+          <a href="#sec8" class="toc-pill">8. Grievance</a>
+          <a href="#sec9" class="toc-pill">9. Privacy</a>
+          <a href="#sec10" class="toc-pill">10. Governing Law</a>
+          <a href="#sec11" class="toc-pill">11. Changes</a>
+          <a href="#sec12" class="toc-pill">12. Contact Us</a>
+        </div>
+      </div>
+
+      <!-- Sections -->
+      <div class="policy-card p-4 p-md-5">
+
+        <div id="sec1" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-info-circle-fill"></i></span>1. Introduction and Scope</h5>
+          <p>This Refund Policy applies to all payments made on aisu.in (the "Website") to the All India Student's Union ("AISU", "we", "us", "our"), a division of the Federation of Indian Youth Association ("FIYA"), a trust registered under the Indian Trusts Act, 1882, with its office at Dubwaliya Yadavchapra, Chanpatia, West Champaran, Bihar, India – 845450. Payments on the Website may include donations, membership or registration fees, and fees for events, competitions, workshops or programmes. By making a payment, you confirm that you have read and agreed to this policy. This policy applies only to payments made on or after the date shown above; earlier payments are governed by the version in force at the time of payment. Nothing in this policy limits any right you have under applicable law.</p>
+        </div>
+
+        <div id="sec2" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-heart-fill"></i></span>2. Donations</h5>
+          <div class="refund-no">Donations are voluntary and are generally <strong>non-refundable</strong>.</div>
+          <p>A refund will be made in case of a duplicate payment, an incorrect amount charged due to a technical error, or an unauthorised transaction, if you report it within 7 days of the transaction with the transaction ID and proof of payment. This does not affect any right you have against your bank for an unauthorised transaction.</p>
+        </div>
+
+        <div id="sec3" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-person-badge-fill"></i></span>3. Membership and Registration Fees</h5>
+          <div class="refund-no">Fees are <strong>non-refundable</strong> once the membership or registration has been approved or activated.</div>
+          <div class="refund-highlight">You will receive a <strong>full refund</strong> if your application is rejected by AISU, if you were charged but no membership or registration was created, or if the payment was a duplicate or made in error.</div>
+        </div>
+
+        <div id="sec4" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-calendar-event-fill"></i></span>4. Event, Competition and Programme Fees</h5>
+          <p>The fee, and any deduction that applies to cancellations, will be displayed on the payment page before you pay.</p>
+          <div class="refund-highlight"><strong>Cancellation by AISU:</strong> You will receive a full refund. If the event is rescheduled instead, you may choose either to keep your registration for the new date or to receive a full refund.</div>
+          <div class="refund-highlight"><strong>Cancellation by participant (7+ days before):</strong> You will receive a refund after deduction of payment gateway charges.</div>
+          <div class="refund-no"><strong>Cancellation by participant (&lt;7 days before):</strong> Requests made less than 7 days before the start date are not refundable.</div>
+          <div class="refund-highlight"><strong>Rescheduling:</strong> If an event is postponed and you cannot attend the new date, you may request a full refund within 5 days of the announcement.</div>
+          <div class="refund-no"><strong>No-shows and disqualification:</strong> No refund is payable for non-participation, late joining, or disqualification due to violation of published event rules.</div>
+        </div>
+
+        <div id="sec5" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-exclamation-triangle-fill"></i></span>5. Failed or Duplicate Transactions</h5>
+          <p>If money is debited from your account but the payment fails or is not confirmed on the Website, the bank or payment provider is responsible for reversing it within the timelines set by the Reserve Bank of India (RBI), which are counted in calendar days and currently include T+1 day for UPI and IMPS non-credit cases and T+5 days for card payments, where T is the transaction date. Compensation for delay beyond these timelines is governed by RBI rules and is payable by the bank or provider. If the amount has reached AISU but your registration or membership was not confirmed, AISU will either confirm it or refund the amount in full. If your money is not reversed within the applicable timeline, contact us with your transaction details and we will assist you in following up with the payment gateway.</p>
+        </div>
+
+        <div id="sec6" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-envelope-fill"></i></span>6. How to Request a Refund</h5>
+          <p>Send an email to <strong><a href="mailto:vicepresident.aisu@gmail.com" style="color:#ff6f0f;">vicepresident.aisu@gmail.com</a></strong> with the subject line <em>"Refund Request"</em> and include:</p>
+          <ul>
+            <li>Your full name and registered email address or phone number</li>
+            <li>Transaction ID / payment reference number</li>
+            <li>Date and amount of payment</li>
+            <li>Purpose of payment</li>
+            <li>Reason for the request with screenshot/proof of payment</li>
+          </ul>
+          <p>We will acknowledge your request within <strong>3 working days</strong> and communicate our decision within <strong>7 working days</strong> of receiving complete information. Unless a shorter period applies under this policy, refund requests must be made within 30 days of the payment. Refunds are made only to the person who made the payment. A "working day" means any day other than a Sunday or a public holiday in India.</p>
+        </div>
+
+        <div id="sec7" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-arrow-left-right"></i></span>7. Refund Processing</h5>
+          <p>Approved refunds are made to the original payment method only. Refunds are initiated within <strong>7 working days</strong> of approval and may take a further <strong>5–10 working days</strong> to reflect in your account, depending on your bank or payment provider. Payment gateway charges are deducted only in participant-initiated event cancellations under Section 4.</p>
+        </div>
+
+        <div id="sec8" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-person-badge-fill"></i></span>8. Grievance Redressal</h5>
+          <div class="contact-box mt-2">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <i class="bi bi-person-fill" style="color:#ff6f0f;"></i>
+              <strong>M. Sai Krishna</strong> <span class="text-muted small">— Grievance Officer</span>
+            </div>
+            <div class="small text-muted">
+              <div><i class="bi bi-envelope-fill me-2" style="color:#ff6f0f;"></i><a href="mailto:vicepresident.aisu@gmail.com">vicepresident.aisu@gmail.com</a></div>
+              <div class="mt-1"><i class="bi bi-telephone-fill me-2" style="color:#ff6f0f;"></i>+91 80748 53717</div>
+            </div>
+            <div class="mt-2 small text-muted">We will acknowledge your complaint within <strong>48 hours</strong> and aim to resolve it within <strong>30 days</strong>. You may also approach any authority or forum available to you under applicable law. For delays by your bank, you may use the RBI complaint process.</div>
+          </div>
+        </div>
+
+        <div id="sec9" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-shield-fill"></i></span>9. Privacy</h5>
+          <p>Personal information provided in a refund request is used only to verify and process the request and is handled in accordance with our <a href="privacy-policy" style="color:#ff6f0f;">Privacy Policy</a> available on the Website and applicable Indian data-protection law.</p>
+        </div>
+
+        <div id="sec10" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-bank2"></i></span>10. Governing Law and Jurisdiction</h5>
+          <p>This policy is governed by the laws of India. Subject to any right you have under applicable law, the courts at West Champaran, Bihar will have jurisdiction over disputes arising from it.</p>
+        </div>
+
+        <div id="sec11" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-arrow-repeat"></i></span>11. Changes to This Policy</h5>
+          <p>AISU may update this policy from time to time. The updated version will be published on this page with a new "Last updated" date and will apply only to payments made after that date.</p>
+        </div>
+
+        <div id="sec12" class="policy-section">
+          <h5><span class="sec-icon"><i class="bi bi-telephone-fill"></i></span>12. Contact Us</h5>
+          <div class="contact-box mt-2">
+            <div class="small text-muted">
+              <div class="fw-600 mb-1" style="color:#0d1b2a;">All India Student's Union (AISU), a division of FIYA</div>
+              <div><i class="bi bi-envelope-fill me-2" style="color:#ff6f0f;"></i><a href="mailto:vicepresident.aisu@gmail.com">vicepresident.aisu@gmail.com</a></div>
+              <div class="mt-1"><i class="bi bi-telephone-fill me-2" style="color:#ff6f0f;"></i>+91 80748 53717</div>
+              <div class="mt-1"><i class="bi bi-geo-alt-fill me-2" style="color:#ff6f0f;"></i>Dubwaliya Yadavchapra, Chanpatia, West Champaran, Bihar, India – 845450</div>
+              <div class="mt-1"><i class="bi bi-globe me-2" style="color:#ff6f0f;"></i>aisu.in</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-4 text-center small" style="background:#0f172a;color:#94a3b8;">
+    <a href="privacy-policy" class="text-light me-3">Privacy Policy</a>
+    <a href="refund-policy" class="text-light me-3">Refund Policy</a>
+    <span>© AISU &amp; FIYA. All Rights Reserved.</span>
+  </footer>
+
+  <script>
+    // Scroll-triggered reveal animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.policy-section').forEach(el => observer.observe(el));
+
+    // Smooth scroll for TOC pills
+    document.querySelectorAll('.toc-pill').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+    });
+  </script>
+<script src="js/aisu-ai-widget.js"></script>
+<script src="js/aisu-consent.js?v=20261227"></script>
+</body>
+</html>

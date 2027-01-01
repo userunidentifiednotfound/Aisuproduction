@@ -1,0 +1,8 @@
+{
+    "name": "aisu/backend",
+    "description": "AISU Backend - All India Students Union",
+    "require": {
+        "phpmailer/phpmailer": "^7.0",
+        "twilio/sdk": "^8.11"
+    }
+}

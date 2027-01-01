@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Gallery &amp; Publication | AISU – All India Students Union</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Browse the AISU gallery, view competition results, and read selected publications from our national-level competitions and events.">
+    <link href="img/favicon.svg" rel="icon" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/aisu-custom.css?v=20261201" rel="stylesheet">
+    <style>
+        .gallery-img {
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        .gallery-img img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+            display: block;
+        }
+        .gallery-img:hover img { transform: scale(1.07); }
+        .gallery-img .img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s;
+            display: flex;
+            align-items: flex-end;
+            padding: 14px;
+        }
+        .gallery-img:hover .img-overlay { opacity: 1; }
+        .gallery-img .img-overlay span {
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .winner-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #eef0f5;
+            transition: all 0.35s;
+            text-align: center;
+        }
+        .winner-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.1); }
+        .winner-card .rank-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1.5rem;
+        }
+        .tab-nav { border-bottom: 2px solid #eef0f5; margin-bottom: 32px; }
+        .tab-nav .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+        }
+        .tab-nav .tab-btn.active, .tab-nav .tab-btn:hover {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        .pub-card {
+            background: linear-gradient(135deg, var(--dark), var(--dark2));
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            padding: 24px;
+            transition: all 0.35s;
+            height: 100%;
+        }
+        .pub-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.3); border-color: rgba(255,111,15,0.3); }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg aisu-navbar sticky-top">
+        <div class="container-fluid px-4 px-lg-5">
+            <a href="/" class="navbar-brand d-flex align-items-center gap-2">
+                <img src="imgnew/fiya-logo.webp" alt="FIYA Logo" style="height:32px;border-radius:6px;">
+                <img src="imgnew/aisulogo.jpg" alt="AISU Logo" style="height:34px;border-radius:6px;">
+                <div class="brand-text"><span class="orange">AISU</span><span class="white">4India</span></div>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarMain">
+                <i class="bi bi-list text-white fs-2"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <div class="navbar-nav ms-auto align-items-lg-center gap-1">
+                    <a href="/" class="nav-link-custom">Home</a>
+                    <a href="about" class="nav-link-custom">About Us</a>
+                    <a href="team" class="nav-link-custom">Our Team</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link-custom dropdown-toggle" data-bs-toggle="dropdown">Join Us</a>
+                        <div class="dropdown-menu">
+                            <a href="primary-membership" class="dropdown-item"><i class="bi bi-person-badge me-2"
+                                    style="color:var(--primary)"></i>Primary Membership</a>
+                            <a href="student-membership" class="dropdown-item"><i class="bi bi-mortarboard me-2"
+                                    style="color:var(--primary)"></i>Student Membership</a>
+                            <a href="affiliation" class="dropdown-item"><i class="bi bi-building me-2"
+                                    style="color:var(--primary)"></i>Organization Affiliation</a>
+                        </div>
+                    </div>
+                    <a href="competition" class="nav-link-custom">Competitions</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link-custom dropdown-toggle" data-bs-toggle="dropdown">Initiatives</a>
+                        <div class="dropdown-menu">
+                            <a href="internship" class="dropdown-item"><i class="bi bi-briefcase me-2"
+                                    style="color:var(--primary)"></i>Internship</a>
+                            <a href="innovations" class="dropdown-item"><i class="bi bi-lightbulb me-2"
+                                    style="color:var(--primary)"></i>Innovation Cell (ICell)</a>
+                            <a href="surveys" class="dropdown-item"><i class="bi bi-clipboard2-data me-2" style="color:var(--primary)"></i>Surveys</a>
+                        </div>
+                    </div>
+                    <a href="complaint" class="nav-link-custom">Complaints</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link-custom dropdown-toggle active" data-bs-toggle="dropdown">More</a>
+                        <div class="dropdown-menu">
+                            <a href="press" class="dropdown-item"><i class="bi bi-newspaper me-2" style="color:var(--primary)"></i>Press, News &amp; Circulars</a>
+                            <a href="gallery" class="dropdown-item"><i class="bi bi-images me-2" style="color:var(--primary)"></i>Gallery &amp; Publication</a>
+                            <a href="cert-verify" class="dropdown-item"><i class="bi bi-patch-check me-2" style="color:var(--primary)"></i>Verify Certificate</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="contact" class="dropdown-item"><i class="bi bi-envelope me-2" style="color:var(--primary)"></i>Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex ms-3 gap-2 mt-3 mt-lg-0">
+                    <a href="login" class="btn-nav-login nav-link-custom"><i
+                            class="bi bi-person-circle me-1"></i>Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Hero -->
+    <div class="page-hero">
+        <div class="container text-center position-relative" style="z-index:1;">
+            <h1 class="display-5 fw-800 text-white mb-3" style="font-family:'Saira',sans-serif;">Gallery &amp; <span style="color:var(--primary)">Publication</span></h1>
+            <p class="text-white-50 mb-3" style="max-width:600px; margin:0 auto;">Browse photographs from AISU events, celebrations, and activities. Read selected student publications recognized for their quality and impact.</p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center mb-0" style="--bs-breadcrumb-divider:'›';">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item active">Gallery & Publication</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <section class="py-5 py-lg-6">
+        <div class="container">
+            <div class="tab-nav reveal">
+                <button class="tab-btn active" onclick="showTab('gallery')"><i class="bi bi-images me-2"></i>Gallery</button>
+                <button class="tab-btn" onclick="showTab('publications')"><i class="bi bi-journal-richtext me-2"></i>Publications</button>
+            </div>
+
+            <!-- Gallery Tab -->
+            <div id="tab-gallery" class="tab-pane active">
+                <div class="row g-4 mb-4">
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="filter-btn active" onclick="filterGallery('all', this)">All</button>
+                            <button class="filter-btn" onclick="filterGallery('event', this)">Events</button>
+                            <button class="filter-btn" onclick="filterGallery('activity', this)">Organizational Activities</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3" id="galleryGrid">
+                    <div class="col-12 text-center py-5" id="gallery-loading">
+                        <div class="spinner-border" style="color:var(--primary);width:2.5rem;height:2.5rem;" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted mt-2 small">Loading gallery…</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Publications Tab -->
+            <div id="tab-publications" class="tab-pane">
+                <div class="text-center mb-5">
+                    <div class="section-badge">Featured Works</div>
+                    <h2 class="section-title">Selected <span class="accent">Publications</span></h2>
+                    <div class="section-divider mx-auto"></div>
+                    <p class="text-muted mt-3">Official publications, research papers, and selected works published by AISU and its affiliated institutions.</p>
+                </div>
+                <div class="text-center py-4" id="pub-loading">
+                    <div class="spinner-border" style="color:var(--primary);width:2.5rem;height:2.5rem;" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted mt-2 small">Loading publications…</p>
+                </div>
+                <div class="row g-4" id="pub-cards-container" style="display:none;">
+                    <!-- Dynamic publications loaded below -->
+                </div>
+                <div id="pub-empty" class="text-center py-5" style="display:none;">
+                    <i class="bi bi-journal-richtext" style="font-size:3rem;color:var(--primary);opacity:.5;"></i>
+                    <p class="text-muted mt-3">Publications will appear here once they are uploaded from the admin panel.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-4" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));">
+        <div class="container text-center reveal">
+            <h3 class="text-white fw-700 mb-3" style="font-family:'Saira',sans-serif;">Want to See Your Work Here?</h3>
+            <p class="text-white-50 mb-4 small">Participate in AISU competitions. Winners and special recognition recipients are featured in our gallery and publications.</p>
+            <a href="competition" class="btn-hero-outline me-3"
+                style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;"><i
+                    class="bi bi-trophy"></i>View Competitions</a>
+            <a href="student-membership"
+                style="background:#fff; color:var(--primary); border:none; padding:12px 24px; border-radius:10px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:8px;"><i
+                    class="bi bi-mortarboard-fill"></i>Student Membership</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="aisu-footer">
+        <div class="container py-4">
+            <div class="row g-5">
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-brand mb-3"><span class="orange">AISU</span><span class="white">4India</span></div>
+                    <p style="font-size:0.9rem; line-height:1.7;">An initiative of Federation of Indian Youth
+                        Association, registered under the Indian Trust Act, 1882.</p>
+                    <div class="footer-social mt-3">
+                        <a href="https://twitter.com/Official_AISU" target="_blank"><i class="fab fa-twitter"></i></a>
+                        <a href="https://instagram.com/aisu4india" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.facebook.com/profile.php?id=100092878216816" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://youtube.com/@official_AISU" target="_blank"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.linkedin.com/company/officialaisu/" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Quick Links</h5>
+                    <a href="/" class="footer-link">Home</a>
+                    <a href="about" class="footer-link">About Us</a>
+                    <a href="team" class="footer-link">Our Team</a>
+                    <a href="competition" class="footer-link">Competitions</a>
+                    <a href="complaint" class="footer-link">Complaints</a>
+                    <a href="contact" class="footer-link">Contact Us</a>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Initiatives</h5>
+                    <a href="primary-membership" class="footer-link">Primary Member</a>
+                    <a href="student-membership" class="footer-link">Student Member</a>
+                    <a href="internship" class="footer-link">Internship</a>
+                    <a href="innovations" class="footer-link">Innovation Cell</a>
+                    <a href="surveys" class="footer-link">Surveys</a>
+                    <a href="affiliation" class="footer-link">Affiliation</a>
+                    <a href="login" class="footer-link">Login</a>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Resources</h5>
+                    <a href="press" class="footer-link">Press, News &amp; Circulars</a>
+                    <a href="gallery" class="footer-link">Gallery &amp; Publication</a>
+                    <a href="cert-verify" class="footer-link">Verify Certificate</a>
+                    <a href="privacy-policy" class="footer-link">Privacy Policy</a>
+                    <a href="refund-policy" class="footer-link">Refund Policy</a>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5>Contact</h5>
+                    <p class="small mb-2"><i class="bi bi-geo-alt-fill me-2" style="color:var(--primary)"></i>Dubwaliya
+                        Yadavchapra, Chanpatia, West Champaran, Bihar – 845450</p>
+                    <p class="small mb-2"><i class="bi bi-telephone-fill me-2" style="color:var(--primary)"></i>+91 80748 53717</p>
+                    <p class="small mb-2"><i class="bi bi-envelope-fill me-2" style="color:var(--primary)"></i>aisu4india@gmail.com</p>
+                    <p class="small"><i class="bi bi-envelope-fill me-2" style="color:var(--primary)"></i>vicepresident.aisu@gmail.com</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6 text-center text-md-start">&copy; 2026 <a href="/"
+                            style="color:var(--primary); text-decoration:none;">FIYA</a>. All Rights Reserved.
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">All India Students Union &ndash; Arise &bull; Awake &bull; Empower
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <a href="#" class="scroll-top" id="scrollTop"><i class="bi bi-arrow-up"></i></a>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/aisu-main.js"></script>
+    <script>
+        function showTab(tab) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+        function filterGallery(cat, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                item.style.display = (cat === 'all' || item.dataset.gcat === cat) ? '' : 'none';
+            });
+        }
+
+        // Dynamically load approved gallery items (images & videos — uploaded or linked)
+        (async function loadPublicGallery() {
+            const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? 'http://localhost:8000/api' : '/backend-php/api';
+            const uploadBase = API.replace(/\/api$/, '') + '/uploads/gallery/';
+            const grid = document.getElementById('galleryGrid');
+            if (!grid) return;
+
+            function esc(s) {
+                return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            }
+            function toEmbedUrl(url) {
+                const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+                if (yt) return 'https://www.youtube.com/embed/' + yt[1];
+                const vm = url.match(/vimeo\.com\/(\d+)/);
+                if (vm) return 'https://player.vimeo.com/video/' + vm[1];
+                return null;
+            }
+            function mapCat(c) {
+                const low = String(c || '').toLowerCase();
+                if (low.includes('work') || low.includes('outreach') || low.includes('activ')) return 'activity';
+                return 'event';
+            }
+
+            try {
+                const r = await fetch(API + '/admin/public/gallery');
+                const j = await r.json();
+                const items = (j && j.success && Array.isArray(j.data)) ? j.data : [];
+                if (!items.length) {
+                    grid.innerHTML = `<div class="col-12 text-center py-5">
+                        <i class="bi bi-images" style="font-size:3rem;color:var(--primary);opacity:.5;"></i>
+                        <h5 class="text-muted mt-3 mb-1">No gallery items published yet</h5>
+                        <p class="text-muted small mb-0">Upload photos or videos from the Admin Portal to display them here.</p>
+                    </div>`;
+                } else {
+                    const html = items.map(g => {
+                        const mType = (g.media_type || 'image').toLowerCase();
+                        const src = g.image ? (uploadBase + encodeURIComponent(g.image)) : (g.media_url || '');
+                        if (!src) return '';
+                        const cat = mapCat(g.category);
+                        let mediaHtml = '';
+                        if (mType === 'video') {
+                            const embed = toEmbedUrl(src);
+                            if (embed) {
+                                mediaHtml = `<iframe src="${esc(embed)}" title="${esc(g.title)}" allowfullscreen style="width:100%;height:220px;border:0;display:block;"></iframe>`;
+                            } else {
+                                mediaHtml = `<video controls preload="metadata" style="width:100%;height:220px;object-fit:cover;display:block;background:#000;"><source src="${esc(src)}"></video>`;
+                            }
+                            return `<div class="col-lg-3 col-md-4 col-6 gallery-item" data-gcat="${cat}">
+                                <div class="gallery-img" style="background:#000;">
+                                    ${mediaHtml}
+                                    <div class="p-2 text-white small fw-600" style="background:#0f172a;">${esc(g.title)}</div>
+                                </div>
+                            </div>`;
+                        } else {
+                            return `<div class="col-lg-3 col-md-4 col-6 gallery-item" data-gcat="${cat}">
+                                <a href="${esc(src)}" target="_blank" class="text-decoration-none">
+                                    <div class="gallery-img">
+                                        <img src="${esc(src)}" alt="${esc(g.title)}">
+                                        <div class="img-overlay"><span>${esc(g.title)}</span></div>
+                                    </div>
+                                </a>
+                            </div>`;
+                        }
+                    }).filter(Boolean).join('');
+                    grid.innerHTML = html || `<div class="col-12 text-center py-5">
+                        <i class="bi bi-images" style="font-size:3rem;color:var(--primary);opacity:.5;"></i>
+                        <p class="text-muted mt-3 mb-0">No gallery items published yet.</p>
+                    </div>`;
+                }
+            } catch (e) {
+                grid.innerHTML = `<div class="col-12 text-center py-5">
+                    <i class="bi bi-images" style="font-size:3rem;color:var(--primary);opacity:.5;"></i>
+                    <p class="text-muted mt-3 mb-0">Unable to load gallery items right now.</p>
+                </div>`;
+            }
+
+            // Load dynamic publications from admin panel
+            try {
+                const pubRes = await fetch(API + '/admin/public/publications');
+                const pubJson = await pubRes.json().catch(() => null);
+                const pubs = (pubJson && pubJson.success && Array.isArray(pubJson.data)) ? pubJson.data : [];
+                const container = document.getElementById('pub-cards-container');
+                const emptyEl = document.getElementById('pub-empty');
+                const loadingEl = document.getElementById('pub-loading');
+                if (loadingEl) loadingEl.style.display = 'none';
+                if (container) {
+                    container.style.display = '';
+                    if (pubs.length) {
+                        window._galleryPubs = pubs;
+                        container.innerHTML = pubs.map(p => `
+                            <div class="col-lg-4 col-md-6">
+                                <div class="pub-card">
+                                    <div class="small mb-2" style="color:var(--primary);font-weight:600;">${esc(p.type || 'PUBLICATION').toUpperCase()}</div>
+                                    <h5 class="text-white fw-700 mb-2" style="font-family:'Saira',sans-serif;">${esc(p.title)}</h5>
+                                    ${p.source ? `<div class="small mb-2" style="color:rgba(255,255,255,0.55);"><i class="bi bi-newspaper me-1"></i>${esc(p.source)}</div>` : ''}
+                                    ${p.content ? `<p class="small mb-3" style="color:rgba(255,255,255,0.7);line-height:1.6;">${esc((p.content||'').substring(0,180))}...</p>` : ''}
+                                    <div class="d-flex gap-2 flex-wrap mt-2 align-items-center">
+                                      ${p.pdf_file ? `<a href="/backend-php/uploads/${esc(p.pdf_file)}" target="_blank" onclick="window.aisuTrackView && window.aisuTrackView('publication','${esc(p._id || '')}')" class="btn btn-sm" style="background:var(--primary);color:#fff;text-decoration:none;font-size:.78rem;"><i class="bi bi-file-earmark-pdf me-1"></i>Read PDF</a>` : ''}
+                                      <span class="small" style="color:rgba(255,255,255,0.62);"><i class="bi bi-eye me-1"></i><span class="pub-view-count" data-pub-id="${esc(p._id || '')}">—</span> views</span>
+                                      <button onclick="(function(t,u){if(navigator.share){navigator.share({title:t,url:u});}else{const tx=encodeURIComponent(t+'\\n'+u);window.open('https://wa.me/?text='+tx,'_blank','noopener');}})(${JSON.stringify(p.title)},window.location.href+'#publications')" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:8px;padding:5px 11px;cursor:pointer;font-size:.78rem;"><i class="bi bi-share me-1"></i>Share</button>
+                                    </div>
+                                </div>
+                            </div>`).join('');
+                        if (window.aisuGetViews) {
+                            container.querySelectorAll('.pub-view-count').forEach(el => {
+                                const pid = el.getAttribute('data-pub-id');
+                                if (pid) window.aisuGetViews('publication', pid).then(n => { el.textContent = Number(n).toLocaleString('en-IN'); });
+                            });
+                        }
+                    } else if (emptyEl) {
+                        emptyEl.style.display = '';
+                    }
+                }
+            } catch(e) {
+                const loadingEl = document.getElementById('pub-loading');
+                if (loadingEl) loadingEl.style.display = 'none';
+                const container = document.getElementById('pub-cards-container');
+                if (container) container.style.display = '';
+                const emptyEl = document.getElementById('pub-empty');
+                if (emptyEl) emptyEl.style.display = '';
+            }
+        })();
+    </script>
+<script src="js/aisu-ai-widget.js"></script>
+<script src="js/aisu-consent.js?v=20261227"></script>
+</body>
+
+</html>

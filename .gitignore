@@ -1,0 +1,35 @@
+# Secrets and local environment
+**/.env
+**/.env.*
+!**/.env.example
+
+# Install dependencies during deployment
+**/vendor/
+**/node_modules/
+**/nodejs/
+
+# Runtime data and user uploads
+/backend-php/data/*
+!/backend-php/data/.gitkeep
+/backend-php/uploads/*
+!/backend-php/uploads/.gitkeep
+/icell/uploads/*
+/data/aisu_members.json
+/data/team_members.csv
+
+# Local runtime and machine-generated files
+**/error_log
+**/*.log
+**/*.sqlite
+**/*.sqlite-*
+**/*.db
+**/*.pem
+**/*.key
+**/*.p12
+**/*.bat
+**/*.ps1
+**/*.exe
+**/*.zip
+**/.DS_Store
+/backend-php/seed_test_users.php
+/backend-php/seed_team.php

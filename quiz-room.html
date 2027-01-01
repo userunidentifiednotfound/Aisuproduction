@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiz Room | AISU4India</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="js/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js" defer onerror="console.warn('[FACE] face-api CDN unavailable, face detection will use fallback')"></script>
+<script src="js/quiz-webrtc.js" defer></script>
+<style>
+:root{--primary:#FF6F0F;--dark:#0d1b2a;--dark2:#1a2d42;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 100%);min-height:100vh;color:#fff;}
+
+/* Join Screen */
+#join-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:60px 24px 24px;}
+.join-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(20px);border-radius:20px;padding:40px;width:100%;max-width:460px;}
+.join-card h2{font-family:'Saira',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:4px;color:#fff;}
+.join-card .cap-note{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:#a7f3d0;background:rgba(22,163,74,.15);border:1px solid rgba(22,163,74,.35);border-radius:8px;padding:5px 10px;margin-bottom:16px;}
+.btn-ext{display:flex;align-items:center;justify-content:center;gap:8px;background:#0ea5e9;color:#fff !important;font-weight:700;padding:11px 14px;border-radius:10px;text-decoration:none;font-size:.9rem;border:0;}
+.btn-ext:hover{background:#0284c7;}
+.join-card .brand{font-family:'Saira',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:20px;color:rgba(255,255,255,.7);}
+.join-card .brand span{color:var(--primary);}
+.form-control{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:12px 14px;}
+.form-control:focus{background:rgba(255,255,255,.12);border-color:var(--primary);color:#fff;box-shadow:none;}
+.form-control::placeholder{color:rgba(255,255,255,.4);}
+.btn-join{background:var(--primary);border:0;color:#fff;font-weight:700;padding:14px;border-radius:10px;font-size:1rem;width:100%;transition:.2s;}
+.btn-join:hover{background:#e05c00;color:#fff;}
+
+/* Lobby */
+#lobby-screen{min-height:100vh;display:flex;flex-direction:column;}
+.quiz-header{background:rgba(0,0,0,.3);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(10px);}
+.room-code{font-family:'Saira',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:.1em;color:var(--primary);}
+.quiz-content{flex:1;display:flex;gap:0;min-height:0;}
+.sidebar-left,.sidebar-right{width:260px;background:rgba(0,0,0,.25);padding:16px;overflow-y:auto;min-height:0;}
+.sidebar-left{border-right:1px solid rgba(255,255,255,.08);order:1;}
+.sidebar-right{border-left:1px solid rgba(255,255,255,.08);order:-1;}
+.main-area{order:0;}
+.main-area{flex:1;padding:16px;display:flex;flex-direction:column;min-width:0;}
+
+/* Waiting */
+#waiting-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.pulse-ring{width:100px;height:100px;border-radius:50%;border:3px solid var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:pulse-ring 2s ease infinite;}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(255,111,15,.4);}50%{box-shadow:0 0 0 16px rgba(255,111,15,0);}}
+
+/* Question */
+#question-area{display:none;flex:1;flex-direction:column;}
+.q-progress{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.q-progress-bar{flex:1;height:6px;background:rgba(255,255,255,.15);border-radius:3px;}
+.q-progress-fill{height:100%;background:var(--primary);border-radius:3px;transition:width .3s;}
+.q-timer{font-family:'Saira',sans-serif;font-size:1.6rem;font-weight:800;color:var(--primary);min-width:42px;text-align:center;}
+.q-text{font-family:'Saira',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:24px;line-height:1.4;}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.option-btn{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:16px 20px;font-size:1rem;font-weight:500;cursor:pointer;text-align:left;transition:.2s;display:flex;align-items:center;gap:10px;}
+.option-btn:hover:not(:disabled){background:rgba(255,111,15,.15);border-color:var(--primary);}
+.option-btn.selected{background:rgba(255,111,15,.25);border-color:var(--primary);}
+.option-btn.correct{background:rgba(22,163,74,.3);border-color:#16a34a;}
+.option-btn.wrong{background:rgba(220,38,38,.25);border-color:#dc2626;}
+.option-btn:disabled{cursor:default;opacity:.7;}
+.opt-letter{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;}
+
+/* Leaderboard */
+#leaderboard-area{display:none;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:8px;}
+.lb-rank{font-family:'Saira',sans-serif;font-size:1.3rem;font-weight:800;width:36px;}
+.lb-score{margin-left:auto;font-family:'Saira',sans-serif;font-size:1.1rem;font-weight:700;color:var(--primary);}
+
+/* Chat */
+#chat-panel{height:260px;display:flex;flex-direction:column;margin-top:20px;}
+.chat-msgs{flex:1;overflow-y:auto;padding-right:4px;}
+.chat-msg{margin-bottom:6px;font-size:.8rem;line-height:1.4;}
+.chat-msg .from{font-weight:600;color:var(--primary);}
+.chat-input-row{display:flex;gap:6px;margin-top:8px;}
+.chat-input{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:8px 10px;font-size:.8rem;}
+.chat-input::placeholder{color:rgba(255,255,255,.35);}
+
+/* Participant list */
+.p-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.82rem;}
+.p-avatar{width:28px;height:28px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;flex-shrink:0;}
+
+/* Moderator Controls */
+#mod-controls{background:rgba(255,111,15,.1);border:1px solid rgba(255,111,15,.3);border-radius:12px;padding:16px;margin-bottom:16px;}
+
+/* Proctoring */
+#proctor-bar{animation:proctorSlideUp .4s ease;}
+@keyframes proctorSlideUp{from{transform:translateY(100%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+#proctor-bar .blink{animation:proctorBlink 1.5s ease infinite;}
+@keyframes proctorBlink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* Status overlay */
+#status-toast{position:fixed;top:20px;right:20px;background:var(--primary);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;font-size:.875rem;z-index:999;display:none;box-shadow:0 4px 20px rgba(255,111,15,.4);}
+
+@media(max-width:640px){.options-grid{grid-template-columns:1fr;}.sidebar-left,.sidebar-right{display:none;}#video-grid-container{height:260px;}#video-controls{gap:6px;padding:8px;}#video-controls .btn{padding:10px 12px;font-size:1rem;min-width:42px;}#local-video{width:100px;height:100px;}#video-grid-container video{width:120px;height:90px;}}
+</style>
+</head>
+<body>
+<style>
+#conn-banner{position:fixed;top:0;left:0;right:0;z-index:10000;padding:9px 20px;font-size:0.82rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.4s;pointer-events:none;}
+#conn-banner.connecting{background:rgba(245,158,11,0.95);color:#fff;}
+#conn-banner.connected{background:rgba(22,163,74,0.92);color:#fff;}
+#conn-banner.offline{background:rgba(220,38,38,0.95);color:#fff;pointer-events:all;}
+#conn-banner .cdot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;}
+#conn-banner.connecting .cdot{animation:cpulse 1s ease infinite;}
+@keyframes cpulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+</style>
+<div id="conn-banner" class="connecting" style="pointer-events:all;">
+  <span class="cdot"></span>
+  <span id="conn-text">Ready to join — enter your name and click Join Room</span>
+</div>
+
+<!-- Proctoring Status Bar -->
+<div id="proctor-bar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:linear-gradient(90deg,rgba(5,150,105,0.95),rgba(22,163,74,0.95));padding:5px 16px;align-items:center;justify-content:space-between;font-size:.78rem;font-weight:600;color:#fff;backdrop-filter:blur(8px);">
+  <div><i class="bi bi-shield-check me-1"></i><span id="proctor-status-text">Proctoring Active</span></div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <span id="proctor-face-status"><i class="bi bi-person"></i> Face: <span style="color:#86efac;">Detected</span></span>
+    <span id="proctor-face-count" style="display:none;"><i class="bi bi-people"></i> Faces: <span id="proctor-face-count-num" style="color:#86efac;">1</span></span>
+    <span id="proctor-gaze-status" style="display:none;"><i class="bi bi-eye"></i> Gaze: <span id="proctor-gaze-dir" style="color:#86efac;">Center</span></span>
+    <span id="proctor-tab-status"><i class="bi bi-window"></i> Tab: <span style="color:#86efac;">Focused</span></span>
+    <span id="proctor-violations" style="color:#fbbf24;"><i class="bi bi-exclamation-triangle"></i> Violations: 0</span>
+  </div>
+</div>
+
+<!-- Violation Warning Modal -->
+<div id="violation-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:10001;background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+  <div style="background:rgba(30,30,30,0.95);border:1px solid rgba(239,68,68,0.4);border-radius:16px;padding:32px 40px;max-width:420px;text-align:center;">
+    <div style="font-size:3rem;margin-bottom:12px;">⚠️</div>
+    <h4 style="font-family:'Saira',sans-serif;font-weight:800;color:#fff;margin-bottom:8px;">Proctoring Violation</h4>
+    <p style="color:rgba(255,255,255,0.65);font-size:.9rem;margin-bottom:20px;line-height:1.6;" id="violation-modal-msg">You switched tabs during the exam. This is being recorded.</p>
+    <div style="font-size:.82rem;color:rgba(255,255,255,0.5);margin-bottom:16px;">Violation <span id="violation-modal-count">1</span>/<span id="violation-modal-max">3</span></div>
+    <button id="violation-ok-btn" onclick="closeViolationModal()" style="background:var(--primary);color:#fff;border:0;padding:10px 28px;border-radius:8px;font-weight:600;cursor:pointer;">I Understand</button>
+    <div id="violation-wait-note" style="display:none;color:#fbbf24;font-size:.84rem;font-weight:600;">Waiting for the Grand Master / Master decision. Please stay in this room.</div>
+  </div>
+</div>
+
+<div id="status-toast"></div>
+
+<!-- JOIN SCREEN -->
+<div id="join-screen">
+  <div class="join-card">
+    <div class="brand"><span>AISU</span>4India</div>
+    <h2>Join Quiz Room</h2>
+    <p style="color:rgba(255,255,255,.55);font-size:.9rem;margin-bottom:12px;">Enter your details to join the live quiz</p>
+    <div class="cap-note"><i class="bi bi-people-fill"></i> Team quiz · Up to <span id="join-cap">150</span> people per room (all teams combined)</div>
+    <div class="mb-3">
+      <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:6px;color:rgba(255,255,255,.7);">Room Code *</label>
+      <input type="text" id="inp-code" class="form-control" placeholder="e.g. A3B7C2" style="text-transform:uppercase;letter-spacing:.1em;font-size:1.2rem;">
+    </div>
+    <div class="mb-3">
+      <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:6px;color:rgba(255,255,255,.7);">Your Name *</label>
+      <input type="text" id="inp-name" class="form-control" placeholder="Full name">
+    </div>
+    <div class="mb-4" id="join-team-wrap" style="display:none;">
+      <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:6px;color:rgba(255,255,255,.7);">Your Team (assigned before the quiz)</label>
+      <input type="text" id="inp-team" class="form-control" readonly tabindex="-1" style="opacity:.85;">
+    </div>
+    <button class="btn-join" id="join-btn">Join Room <i class="bi bi-arrow-right-short"></i></button>
+    <div id="join-err" class="mt-3" style="color:#f87171;font-size:.82rem;display:none;"></div>
+    <div id="join-ext-meeting" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);">
+      <div style="font-size:.78rem;color:rgba(255,255,255,.55);margin-bottom:8px;">Video / audio round is hosted on an external meeting app (Zoom, Google Meet, Teams…).</div>
+      <a id="join-ext-link" class="btn-ext" href="#" target="_blank" rel="noopener"><i class="bi bi-camera-video-fill"></i> Join Video Meeting</a>
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY / QUIZ SCREEN -->
+<div id="lobby-screen" style="display:none;">
+  <div class="quiz-header">
+    <div>
+      <div style="font-size:.75rem;color:rgba(255,255,255,.5);margin-bottom:2px;">Room Code</div>
+      <div class="room-code" id="disp-code">——</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-family:'Saira',sans-serif;font-size:1.1rem;font-weight:700;" id="disp-room-name">Quiz Room</div>
+      <div style="font-size:.75rem;color:rgba(255,255,255,.5);" id="disp-status">Waiting for Grand Master / Master</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:.75rem;color:rgba(255,255,255,.5);">Your Score</div>
+      <div style="font-family:'Saira',sans-serif;font-size:1.3rem;font-weight:800;color:var(--primary);" id="my-score">0</div>
+    </div>
+  </div>
+
+  <div class="quiz-content">
+    <!-- Right sidebar -->
+    <div class="sidebar-right">
+      <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.4);margin-bottom:10px;">Participants <span id="p-count"></span></div>
+      <div id="p-list"></div>
+      <div id="chat-panel">
+        <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.4);margin-bottom:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);">Live Chat</div>
+        <div class="chat-msgs" id="chat-msgs"></div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="chat-input" placeholder="Type a message...">
+          <button onclick="sendChat()" style="background:var(--primary);border:0;color:#fff;border-radius:8px;padding:0 12px;font-size:.8rem;">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left sidebar: settings / master controls -->
+    <div class="sidebar-left" id="sidebar-left">
+      <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.4);margin-bottom:10px;">Settings</div>
+      <!-- Quiz Master Controls (Grand Master + Masters chosen by Grand Master) -->
+      <div id="mod-controls" style="display:none;margin-bottom:16px;">
+        <div style="font-size:.82rem;font-weight:600;color:var(--primary);margin-bottom:10px;"><i class="bi bi-shield-fill me-1"></i>Quiz Master Controls <span class="text-white-50" style="font-weight:400;">(Grand Master / Master)</span></div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button id="mod-start-btn" class="btn btn-sm" style="background:var(--primary);color:#fff;border:0;">Start Quiz</button>
+          <button id="mod-next-btn" class="btn btn-sm" style="background:#374151;color:#fff;border:0;" disabled>Next Question</button>
+        </div>
+      </div>
+
+      <!-- Proctoring review cards (only Grand Master / Master receive these events) -->
+      <div id="proctor-review-panel" style="display:none;margin-bottom:16px;"></div>
+      <!-- Video-off approval panel (Masters / Grand Master) -->
+      <div id="video-off-panel" style="display:none;margin-bottom:16px;padding:12px 16px;background:rgba(147,51,234,.1);border:1px solid rgba(147,51,234,.4);border-radius:10px;">
+        <div style="font-size:.82rem;font-weight:600;color:#c4b5fd;margin-bottom:8px;"><i class="bi bi-camera-video-off me-1"></i>Video Off Requests &amp; Controls</div>
+        <div id="video-off-list" class="small"></div>
+      </div>
+      <!-- Group Quiz Master Controls (settings) -->
+      <div id="gq-master-controls" style="display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;margin-top:10px;">
+          <div class="row g-2 mb-2">
+            <div class="col-12">
+              <label class="small text-white-50">Round</label>
+              <select class="form-select form-select-sm bg-dark text-white border-secondary" id="gq-round-sel" onchange="gqUpdateState({round:parseInt(this.value,10)})">
+                <option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3 (Buzzer)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="small text-white-50">Target Group</label>
+              <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="gq-target-input" placeholder="e.g. Team Alpha">
+            </div>
+            <div class="col-12">
+              <label class="small text-white-50">Question #</label>
+              <input type="number" min="1" class="form-control form-control-sm bg-dark text-white border-secondary" id="gq-q-idx-input" value="1">
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-1">
+              <button class="btn btn-sm btn-primary" onclick="gqSendQuestion()">Select Q</button>
+              <button class="btn btn-sm btn-warning text-dark" onclick="gqPassQuestion()">Pass Q</button>
+              <button class="btn btn-sm btn-success" onclick="gqAwardMarks(true)">+Direct</button>
+              <button class="btn btn-sm btn-info text-dark" onclick="gqAwardMarks(false)">+Pass</button>
+              <button class="btn btn-sm btn-light text-dark" onclick="gqMarkAnswered()">Mark Answered</button>
+              <button class="btn btn-sm btn-outline-light" onclick="gqUpdateState({question_revealed:true})">Reveal Ans</button>
+              <button class="btn btn-sm btn-outline-warning" onclick="gqUpdateState({status:'break'})">Break</button>
+              <button class="btn btn-sm btn-outline-success" onclick="gqUpdateState({status:'active'})">Resume</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="gqUpdateState({status:'ended'})">End Quiz</button>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-12"><input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="gq-leader-name" placeholder="Team Leader Name"></div>
+            <div class="col-12"><button class="btn btn-sm btn-outline-light w-100" onclick="gqSetLeader()">Set Leader</button></div>
+            <div class="col-12"><input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="gq-elim-group" placeholder="Eliminate Low-Score Team"></div>
+            <div class="col-12"><button class="btn btn-sm btn-outline-danger w-100" onclick="gqEliminateGroup()">Eliminate</button></div>
+          </div>
+          <div id="gq-gm-only" style="display:none;" class="row g-2 mb-2">
+            <div class="col-12"><input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="gq-acting-gm" placeholder="Acting Grand Master User ID"></div>
+            <div class="col-12"><button class="btn btn-sm btn-outline-warning w-100" onclick="gqUpdateState({acting_grand_master_id:document.getElementById('gq-acting-gm').value.trim()})">Delegate GM</button></div>
+            <div class="col-12"><input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="gq-auth-master" placeholder="Authorize Master User ID"></div>
+            <div class="col-12"><button class="btn btn-sm btn-outline-info w-100" onclick="gqUpdateState({active_master_id:document.getElementById('gq-auth-master').value.trim()})">Set Master</button></div>
+          </div>
+          <div id="gq-master-answer-box" class="p-2 rounded small" style="background:rgba(22,163,74,.18);border:1px solid rgba(22,163,74,.4);display:none;"></div>
+          <div id="gq-cheat-alerts" class="small text-danger mt-2"></div>
+      </div>
+      <!-- Questions section (right sidebar) -->
+      <div id="questions-panel" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);">
+        <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.4);margin-bottom:8px;">Questions <span id="gq-q-tracker" class="ms-1"></span></div>
+        <div id="gq-q-numbers" class="d-flex flex-wrap gap-1 mb-2"></div>
+        <div id="gq-group-scores" class="d-flex flex-wrap gap-2 mb-2"></div>
+        <div id="gq-question-box" style="display:none;margin:10px 0;padding:14px;border-radius:10px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.35);">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="small fw-700 text-info" id="gq-q-label">Question</span>
+            <span class="small">Time left: <strong id="gq-question-timer" style="font-size:1.3rem;color:#fbbf24;">--</strong> <span class="text-white-50">sec</span></span>
+          </div>
+          <div id="gq-question-text" style="font-family:'Saira',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:10px;"></div>
+          <div id="gq-question-options" class="d-flex flex-wrap gap-2"></div>
+          <div id="gq-time-up" class="small text-warning mt-2" style="display:none;">Time is over. Waiting for the Grand Master / Master.</div>
+          <div id="gq-answer-reveal" class="small mt-2" style="display:none;background:rgba(22,163,74,.18);border:1px solid rgba(22,163,74,.4);border-radius:8px;padding:8px 10px;"></div>
+        </div>
+      </div>
+      <!-- Live transcript / notes (toggled from bottom controls) -->
+      <div id="lk-transcript-panel" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);max-height:160px;overflow:auto;">
+        <div class="small fw-700 mb-1" style="color:#5eead4;"><i class="bi bi-card-text me-1"></i>Live Transcript</div>
+        <div id="lk-transcript" class="small" style="white-space:pre-wrap;line-height:1.5;"></div>
+      </div>
+      <div id="lk-notes-panel" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);">
+        <div class="small fw-700 mb-1" style="color:#cbd5e1;"><i class="bi bi-journal-text me-1"></i>Live Notes (shared locally)</div>
+        <textarea id="lk-notes" class="form-control form-control-sm" rows="4" placeholder="Type meeting notes here..." style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15);"></textarea>
+      </div>
+      <!-- Recordings (masters view, super admin download/delete) -->
+      <div id="recordings-panel" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);display:none;">
+        <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.4);margin-bottom:8px;">Recordings</div>
+        <div id="recordings-list" class="small"></div>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main-area">
+
+      <!-- External meeting link (Zoom / Meet / Teams) -->
+      <div id="lobby-ext-meeting" style="display:none;margin-bottom:16px;padding:12px 16px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.4);border-radius:10px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="font-size:.84rem;"><i class="bi bi-camera-video-fill me-1" style="color:#7dd3fc;"></i> Video round is on an external meeting app. Join it in a new tab. Use this room for questions, buzzer and scores.</div>
+        <a id="lobby-ext-link" class="btn-ext" style="padding:8px 14px;font-size:.82rem;" href="#" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Join Video Meeting</a>
+      </div>
+
+      <!-- Video Grid -->
+
+      <!-- Group Quiz Live Panel (3 Rounds, Buzzer, Question Tracker, Master/GM Controls) -->
+      <div id="gq-live-panel" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px;margin-bottom:16px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <span class="badge bg-warning text-dark me-2" id="gq-role-badge">Participant</span>
+            <span class="badge bg-info text-dark me-2" id="gq-round-badge">Round 1</span>
+            <span class="small text-white-50" id="gq-target-group">Active Group: —</span>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+          </div>
+        </div>
+
+        <!-- Round 3 Buzzer Button (Participants) -->
+        <div id="gq-buzzer-wrap" style="display:none;" class="text-center my-3">
+          <button id="gq-buzzer-btn" onclick="pressRound3Buzzer()" class="btn btn-danger btn-lg fw-800 px-5 py-3" style="border-radius:50px;box-shadow:0 0 25px rgba(220,38,38,.5);" disabled>
+            <i class="bi bi-bell-fill me-2"></i>BUZZER (ROUND 3)
+          </button>
+          <div id="gq-buzzer-status" class="small text-warning mt-2">Waiting for Master / Grand Master to select a question...</div>
+        </div>
+
+
+        <!-- Break banner: shown when quiz is on break -->
+        <div id="gq-break-banner" style="display:none;margin-bottom:12px;padding:12px 16px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);border-radius:10px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span class="fw-700" style="color:#fbbf24;"><i class="bi bi-pause-circle me-1"></i>Quiz is on break. Progress is saved.</span>
+          <button id="gq-continue-btn" class="btn btn-success fw-700" onclick="gqUpdateState({status:'active'})"><i class="bi bi-play-circle me-1"></i>Continue Quiz</button>
+        </div>
+        <!-- Master / Grand Master Controls moved to left sidebar -->
+        <div id="gq-leader-panel" class="mt-2 pt-2 border-top border-secondary small">
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="text-white-50">Team Speaker (Leader selects rotating member):</span>
+            <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="gq-speaker-group" placeholder="Your Team" style="width:130px;">
+            <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" id="gq-speaker-name" placeholder="Member Name" style="width:150px;">
+            <button class="btn btn-sm btn-outline-warning" onclick="gqSetSpeaker()">Assign Speaker</button>
+          </div>
+          <div id="gq-answer-log" class="text-white-50 mt-2"></div>
+        </div>
+      </div>
+
+      <div id="video-grid-container" style="position:relative;width:100%;height:400px;background:rgba(0,0,0,.3);border-radius:10px;margin-bottom:8px;overflow:auto;border:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:6px;">
+        <video id="local-video" style="position:absolute;bottom:10px;right:10px;width:150px;height:150px;background:#000;border-radius:8px;border:2px solid var(--primary);object-fit:cover;"></video>
+      </div>
+      <div id="video-grid-pager" style="display:none;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;">
+        <button onclick="lkGridPrev()" class="btn btn-sm" title="Previous page" style="background:rgba(255,255,255,.1);color:#fff;border:0;padding:4px 10px;border-radius:6px;">&#9664;</button>
+        <span id="video-grid-pageinfo" style="font-size:.8rem;color:rgba(255,255,255,.7);">Page 1 / 1</span>
+        <button onclick="lkGridNext()" class="btn btn-sm" title="Next page" style="background:rgba(255,255,255,.1);color:#fff;border:0;padding:4px 10px;border-radius:6px;">&#9654;</button>
+      </div>
+      <!-- Video controls bar (bottom, like Zoom/Meet) -->
+      <div id="video-controls" style="display:none;margin-bottom:16px;padding:10px 12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:10px;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;backdrop-filter:blur(6px);">
+        <button id="toggle-video-btn" class="btn btn-sm" title="Toggle video" data-on="true" style="background:var(--primary);color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-camera-video"></i></button>
+        <button id="toggle-audio-btn" class="btn btn-sm" title="Toggle external audio (all)" data-on="true" style="background:var(--primary);color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-mic"></i></button>
+        <button id="toggle-internal-audio-btn" onclick="toggleInternalAudio()" class="btn btn-sm" title="Internal team audio" data-enabled="true" style="background:#7c3aed;color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-people-fill"></i></button>
+        <button id="toggle-transcript-btn" onclick="toggleTranscriptPanel()" class="btn btn-sm" title="Live transcript" style="background:#0f766e;color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-card-text"></i></button>
+        <button id="toggle-notes-btn" onclick="toggleNotesPanel()" class="btn btn-sm" title="Live notes" style="background:#475569;color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-journal-text"></i></button>
+        <button id="share-screen-btn" onclick="startQuizScreenShare()" class="btn btn-sm" title="Share screen" style="background:#0ea5e9;color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-display"></i></button>
+        <button id="pip-minimize-btn" onclick="toggleQuizPiP()" class="btn btn-sm" title="Minimize / PiP" style="background:#6366f1;color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-pip"></i></button>
+        <button id="lk-connect-btn" onclick="connectLiveKitRoom()" class="btn btn-sm" title="Connect LiveKit SFU" style="background:#16a34a;color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-broadcast"></i></button>
+        <button id="gm-record-btn" onclick="toggleProgramRecording()" class="btn btn-sm" title="Record program" style="background:#dc2626;color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-record-circle"></i></button>
+        <button id="recording-btn" class="btn btn-sm" title="Recording..." style="display:none;background:#7f1d1d;color:#fff;border:0;padding:8px 12px;border-radius:6px;"><i class="bi bi-circle-fill" style="color:#dc2626;"></i></button>
+      </div>
+
+      <!-- Waiting -->
+      <div id="waiting-area">
+        <div class="pulse-ring"><i class="bi bi-wifi" style="font-size:2rem;color:var(--primary);"></i></div>
+        <h3 style="font-family:'Saira',sans-serif;font-weight:800;margin-bottom:8px;">Waiting for Quiz to Start</h3>
+        <p style="color:rgba(255,255,255,.55);font-size:.9rem;">Share the room code with participants. The Grand Master or Master will start the quiz.</p>
+        <div id="team-list" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;"></div>
+      </div>
+
+      <!-- Active Question -->
+      <div id="question-area" style="display:none;flex-direction:column;">
+        <div class="q-progress">
+          <div style="font-size:.8rem;color:rgba(255,255,255,.55);">Q <span id="q-num">1</span> of <span id="q-total">?</span></div>
+          <div class="q-progress-bar"><div class="q-progress-fill" id="q-progress-fill" style="width:0%"></div></div>
+          <div class="q-timer" id="q-timer">30</div>
+        </div>
+        <div id="q-image-wrap" style="display:none;margin-bottom:16px;"><img id="q-image" src="" style="max-height:200px;border-radius:10px;object-fit:cover;"></div>
+        <div class="q-text" id="q-text">Question text here</div>
+        <div class="options-grid" id="options-grid"></div>
+        <div id="answer-feedback" style="margin-top:16px;display:none;padding:12px 16px;border-radius:10px;font-weight:600;"></div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div id="leaderboard-area" style="display:none;">
+        <h3 style="font-family:'Saira',sans-serif;font-weight:800;margin-bottom:20px;"><i class="bi bi-trophy-fill me-2" style="color:#FFD700;"></i>Final Leaderboard</h3>
+        <div id="lb-list"></div>
+        <div class="mt-4 text-center">
+          <a href="/" class="btn" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:12px 28px;">Back to Website</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// Use the same-origin reverse proxy in production; use the local quiz service for development.
+const SOCKET_URL = localStorage.getItem('aisu_socket_url') || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:3001' : window.location.origin);
+const GQ_API = (location.protocol === 'file:') ? 'http://localhost:3000/backend-php/api' : '/backend-php/api';
+let socket, roomCode, myName, myTeam;
+let timerInterval, timeLeft=30;
+let authToken = localStorage.getItem('aisu_token') || '';
+let authUser = {};
+try { authUser = JSON.parse(localStorage.getItem('aisu_user') || '{}'); } catch(e) { authUser = {}; }
+let myRole = 'participant', isMasterUser = false, isGMUser = false;
+
+// Parse URL params (accept both ?code= and ?room=)
+const params = new URLSearchParams(location.search);
+const urlRoomCode = (params.get('code') || params.get('room') || '').trim().toUpperCase();
+if(urlRoomCode){ document.getElementById('inp-code').value = urlRoomCode; }
+if (authUser.name) document.getElementById('inp-name').value = authUser.name;
+
+// Show external meeting link + capacity + pre-assigned team for this room
+async function loadRoomMeeting(code){
+  if (!code) return;
+  try {
+    const r = await fetch(GQ_API + '/quiz/rooms/' + encodeURIComponent(code), { headers: getGqHeaders() });
+    const j = await r.json();
+    if (!j || !j.success || !j.data) return;
+    const d = j.data;
+    window.__roomMeta = d;
+    myRole = (d.role_in_room || 'participant');
+    isMasterUser = (myRole === 'master' || myRole === 'grand_master');
+    isGMUser = (myRole === 'grand_master');
+    if (d.max_participants) document.getElementById('join-cap').textContent = d.max_participants;
+    if (d.room_name) { window.__roomTitle = (d.comp_title || d.room_name); document.getElementById('disp-room-name').textContent = window.__roomTitle; }
+    // Team is assigned before the quiz from the event registration. Never ask for a team name.
+    const assignedTeam = (d.my_team || '').trim();
+    if (isMasterUser) {
+      myTeam = 'Staff';
+      document.getElementById('join-team-wrap').style.display = 'none';
+    } else if (assignedTeam) {
+      myTeam = assignedTeam;
+      document.getElementById('inp-team').value = assignedTeam;
+      document.getElementById('join-team-wrap').style.display = 'block';
+    }
+    if (d.my_name && !document.getElementById('inp-name').value) {
+      document.getElementById('inp-name').value = d.my_name;
+    }
+    const link = (d.meeting_link || '').trim();
+    if (link && /^https?:\/\//i.test(link)) {
+      window.__useExternalVideo = true;
+      document.getElementById('join-ext-link').href = link;
+      document.getElementById('join-ext-meeting').style.display = 'block';
+      document.getElementById('lobby-ext-link').href = link;
+      document.getElementById('lobby-ext-meeting').style.display = 'flex';
+    }
+    // Browser WebRTC (peer-to-peer) is not usable for large rooms (20+ people).
+    // LiveKit SFU handles video/audio for every room size, so keep the video grid visible.
+    if ((d.max_participants || 0) >= 20) window.__useExternalVideo = true;
+  } catch(e) {}
+}
+
+// Auto-join when the user is logged in (role comes from login token, not from URL) or ?name= is given.
+(async function initFromParams(){
+  if (!urlRoomCode) return;
+  await loadRoomMeeting(urlRoomCode);
+  if (authToken && authUser.name) {
+    document.getElementById('inp-name').value = authUser.name;
+    setTimeout(() => { document.getElementById('join-btn').click(); }, 450);
+  } else if (params.get('name')) {
+    document.getElementById('inp-name').value = params.get('name');
+    setTimeout(() => { document.getElementById('join-btn').click(); }, 450);
+  } else {
+    setTimeout(() => { document.getElementById('inp-name').focus(); }, 300);
+  }
+})();
+
+// ── JOIN ──────────────────────────────────────────────────────
+document.getElementById('join-btn').onclick = ()=>{
+  roomCode = document.getElementById('inp-code').value.trim().toUpperCase();
+  myName   = document.getElementById('inp-name').value.trim();
+  // Team is pre-assigned (from registration) or Staff for Grand Master / Master.
+  myTeam   = isMasterUser ? 'Staff' : ((document.getElementById('inp-team').value.trim()) || myTeam || 'Solo');
+  if(!roomCode||!myName){showJoinErr('Room code and name are required.');return;}
+  connectSocket();
+};
+document.getElementById('chat-input').addEventListener('keypress',e=>{if(e.key==='Enter')sendChat();});
+
+function setBanner(state, msg, retry) {
+  const b = document.getElementById('conn-banner');
+  const t = document.getElementById('conn-text');
+  b.className = state;
+  b.style.pointerEvents = (state === 'offline') ? 'all' : 'none';
+  t.innerHTML = msg + (retry ? ' &nbsp;<button onclick="connectSocket()" style="background:#fff;color:#dc2626;border:0;border-radius:6px;padding:2px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;">Retry</button>' : '');
+  b.style.display = 'flex';
+  if (state === 'connected') {
+    setTimeout(() => { b.style.display = 'none'; }, 2500);
+  }
+}
+
+function connectSocket(){
+  setBanner('connecting', '<span class="cdot"></span> Connecting to server…', false);
+  socket = io(SOCKET_URL, {transports:['websocket','polling']});
+  socket.on('connect',()=>{
+    setBanner('connected', '✓ Connected to AISU server', false);
+    socket.emit('join_quiz_room',{room_code:roomCode,name:myName,team:myTeam,token:authToken});
+  });
+  socket.on('connect_error',()=>{
+    setBanner('offline', '⚠ Cannot connect to server — make sure the backend is running.', true);
+    showJoinErr('Cannot connect to server. Make sure the quiz server is running on port 3001.');
+  });
+  socket.on('disconnect',()=>setBanner('connecting','<span class="cdot"></span> Reconnecting…',false));
+  socket.on('error', d=>{ showJoinErr(d.msg||'Error'); });
+  socket.on('room_state', onRoomState);
+  socket.on('participant_joined', onParticipantJoined);
+  socket.on('participant_left', onParticipantLeft);
+  socket.on('quiz_started', onQuizStarted);
+  socket.on('question', onQuestion);
+  socket.on('answer_received', onAnswerReceived);
+  socket.on('team_answered', onTeamAnswered);
+  socket.on('quiz_ended', onQuizEnded);
+  socket.on('chat_message', onChatMessage);
+  
+  // WebRTC Events
+  socket.on('webrtc_offer', handleWebRTCOffer);
+  socket.on('webrtc_answer', handleWebRTCAnswer);
+  socket.on('webrtc_ice_candidate', handleICECandidate);
+  socket.on('participant_media_status', handleMediaStatus);
+  socket.on('admin_audio_disabled', handleAdminMute);
+  socket.on('team_audio_disabled', handleTeamMute);
+  socket.on('audio_enabled', handleAudioEnabled);
+  socket.on('recording_started', handleRecordingStarted);
+  socket.on('recording_stopped', handleRecordingStopped);
+  socket.on('video_off_request', handleVideoOffRequest);
+  socket.on('video_off_approved', handleVideoOffApproved);
+  socket.on('force_video_on', handleForceVideoOn);
+  // Proctoring Events
+  socket.on('proctor_violation', handleProctorViolation);
+  socket.on('proctor_disqualified', handleProctorDisqualified);
+  socket.on('proctor_status', handleProctorStatus);
+  socket.on('proctor_warning', handleProctorWarning);
+  socket.on('proctor_notice', handleProctorNotice);
+  socket.on('proctor_chance_granted', handleProctorChance);
+  socket.on('proctor_review', handleProctorReview);
+  socket.on('proctor_review_resolved', handleProctorReviewResolved);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  PROCTORING SYSTEM
+// ══════════════════════════════════════════════════════════════
+
+let proctorActive = false;
+let proctorViolations = 0;
+const MAX_VIOLATIONS = 3;
+let proctorFaceInterval = null;
+let proctorTabFocused = true;
+let proctorFaceDetected = true;
+let proctorFaceCount = 0;
+let proctorGazeDir = 'center';
+let proctorFaceAPILoaded = false;
+let proctorGazeAwayStart = null;
+let proctorDetecting = false;  // guard against overlapping async detections
+let proctorCanvas = null;       // cached canvas for fallback detection
+
+async function loadFaceAPIModels() {
+  try {
+    const MODEL_URL = 'models';
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+    proctorFaceAPILoaded = true;
+    console.log('[FACE] face-api.js models loaded successfully');
+    document.getElementById('proctor-face-status').innerHTML = '<i class="bi bi-person"></i> Face: <span style="color:#86efac;">AI Ready</span>';
+    return true;
+  } catch (err) {
+    console.warn('[FACE] face-api.js model load failed, falling back to basic detection:', err.message);
+    proctorFaceAPILoaded = false;
+    return false;
+  }
+}
+
+function startProctoring() {
+  if (isMasterUser) return; // Grand Master / Masters are not proctored
+  proctorActive = true;
+  proctorViolations = 0;
+  
+  // Show proctor bar
+  const bar = document.getElementById('proctor-bar');
+  bar.style.display = 'flex';
+  bar.style.animation = 'none';
+  bar.offsetHeight; // reflow
+  bar.style.animation = 'proctorSlideUp .4s ease';
+  updateProctorUI();
+  
+  // Enable full-screen
+  enableFullScreen();
+  
+  // Tab switch detection
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('blur', onWindowBlur);
+  window.addEventListener('focus', onWindowFocus);
+  
+  // Copy/paste prevention
+  document.addEventListener('copy', preventCheat);
+  document.addEventListener('paste', preventCheat);
+  document.addEventListener('cut', preventCheat);
+  document.addEventListener('contextmenu', preventCheat);
+  document.addEventListener('keydown', preventKeyCheats);
+  
+  // Load face-api models then start face detection
+  loadFaceAPIModels().then(() => {
+    startFaceDetection();
+  });
+  
+  showToast('🔒 Proctoring enabled — camera, screen, and activity are being monitored');
+}
+
+function stopProctoring() {
+  proctorActive = false;
+  document.getElementById('proctor-bar').style.display = 'none';
+  
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+  window.removeEventListener('blur', onWindowBlur);
+  window.removeEventListener('focus', onWindowFocus);
+  document.removeEventListener('copy', preventCheat);
+  document.removeEventListener('paste', preventCheat);
+  document.removeEventListener('cut', preventCheat);
+  document.removeEventListener('contextmenu', preventCheat);
+  document.removeEventListener('keydown', preventKeyCheats);
+  
+  if (proctorFaceInterval) {
+    clearInterval(proctorFaceInterval);
+    proctorFaceInterval = null;
+  }
+  
+  document.exitFullscreen().catch(()=>{});
+}
+
+function enableFullScreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) {
+    el.requestFullscreen().catch(() => {
+      // Some browsers require user gesture
+      showToast('⚠️ Please enable full-screen for proctored exam');
+    });
+  }
+}
+
+function onVisibilityChange() {
+  if (!proctorActive) return;
+  if (window.__useExternalVideo) return; // Zoom / Meet is in another tab or app; do not count that as a violation
+  if (document.hidden) {
+    reportViolation('tab_switch', 'Switched to another tab during exam');
+    proctorTabFocused = false;
+    updateProctorUI();
+  } else {
+    proctorTabFocused = true;
+    updateProctorUI();
+    // Re-enable full screen on return
+    enableFullScreen();
+  }
+}
+
+function onWindowBlur() {
+  if (!proctorActive) return;
+  if (window.__useExternalVideo) return; // external meeting app is allowed
+  setTimeout(() => {
+    if (!document.hasFocus() && proctorActive) {
+      reportViolation('window_blur', 'Moved away from exam window');
+      proctorTabFocused = false;
+      updateProctorUI();
+    }
+  }, 300);
+}
+
+function onWindowFocus() {
+  if (!proctorActive) return;
+  proctorTabFocused = true;
+  updateProctorUI();
+  if (window.__useExternalVideo) return; // external meeting app is allowed
+  enableFullScreen();
+  
+  // Check fullscreen
+  if (!document.fullscreenElement) {
+    reportViolation('fullscreen_exit', 'Exited full-screen mode');
+  }
+}
+
+// Full-screen exit detection
+document.addEventListener('fullscreenchange', () => {
+  if (!proctorActive) return;
+  if (window.__useExternalVideo) return;
+  if (!document.fullscreenElement) {
+    reportViolation('fullscreen_exit', 'Exited full-screen mode');
+    // Try to re-enter
+    setTimeout(enableFullScreen, 500);
+  }
+});
+
+function preventCheat(e) {
+  if (!proctorActive) return;
+  e.preventDefault();
+  if (e.type === 'copy' || e.type === 'cut') {
+    reportViolation('copy_attempt', 'Attempted to copy text');
+  } else if (e.type === 'paste') {
+    reportViolation('paste_attempt', 'Attempted to paste text');
+  } else if (e.type === 'contextmenu') {
+    reportViolation('right_click', 'Attempted right-click');
+  }
+  return false;
+}
+
+function preventKeyCheats(e) {
+  if (!proctorActive) return;
+  // Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+Shift+I, F12, Alt+Tab tracking
+  if ((e.ctrlKey && ['c','v','x','u','s','p','a'].includes(e.key.toLowerCase())) ||
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['i','j','c'].includes(e.key.toLowerCase()))) {
+    e.preventDefault();
+    reportViolation('keyboard_cheat', 'Attempted prohibited keyboard shortcut (' + e.key + ')');
+    return false;
+  }
+}
+
+function getGazeDirection(landmarks) {
+  // Estimates gaze from 68-point face landmarks
+  // Left eye indices: 36-41, Right eye indices: 42-47
+  // Thresholds (0.35/0.65) calibrated for typical laptop webcam
+  if (!landmarks || !landmarks.positions) return 'unknown';
+  const positions = landmarks.positions;
+  if (positions.length < 48) return 'unknown';
+
+  // Approximate iris position from upper/lower eyelid points
+  const leftIrisX = (positions[37].x + positions[38].x + positions[40].x + positions[41].x) / 4;
+  const rightIrisX = (positions[43].x + positions[44].x + positions[46].x + positions[47].x) / 4;
+
+  const leftRatio = (leftIrisX - positions[36].x) / (positions[39].x - positions[36].x);
+  const rightRatio = (rightIrisX - positions[42].x) / (positions[45].x - positions[42].x);
+  const avgRatio = (leftRatio + rightRatio) / 2;
+
+  if (avgRatio < 0.35) return 'left';
+  if (avgRatio > 0.65) return 'right';
+  return 'center';
+}
+
+function startFaceDetection() {
+  if (!webrtc || !webrtc.localStream) return;
+
+  // Interval: 3 seconds for AI detection, fallback to brightness
+  proctorFaceInterval = setInterval(async () => {
+    if (!proctorActive || !webrtc || !webrtc.localStream) return;
+    if (proctorDetecting) return; // guard against overlapping async detections
+
+    const videoTrack = webrtc.localStream.getVideoTracks()[0];
+    if (!videoTrack || !videoTrack.enabled) {
+      if (!webrtc.videoEnabled) {
+        reportViolation('camera_off', 'Camera was turned off during exam');
+      }
+      return;
+    }
+
+    const video = document.getElementById('local-video');
+    if (!video || !video.videoWidth) return;
+
+    proctorDetecting = true;
+
+    try {
+      if (proctorFaceAPILoaded && typeof faceapi !== 'undefined') {
+        const detections = await faceapi
+          .detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 256, scoreThreshold: 0.5 }))
+          .withFaceLandmarks();
+
+        const wasDetected = proctorFaceDetected;
+        const prevFaceCount = proctorFaceCount;
+        proctorFaceCount = detections.length;
+
+        if (detections.length === 0) {
+          proctorFaceDetected = false;
+          if (wasDetected) {
+            reportViolation('face_not_detected', 'No face detected in camera');
+          }
+        } else {
+          proctorFaceDetected = true;
+          if (detections.length > 1 && prevFaceCount <= 1) {
+            reportViolation('multiple_faces', detections.length + ' faces detected in camera (possible cheating)');
+          }
+          // Gaze tracking
+          if (detections[0].landmarks) {
+            const gaze = getGazeDirection(detections[0].landmarks);
+            proctorGazeDir = gaze;
+            if (gaze !== 'center') {
+              if (!proctorGazeAwayStart) proctorGazeAwayStart = Date.now();
+              else if (Date.now() - proctorGazeAwayStart > 8000) {
+                reportViolation('looking_away', 'Looking away from screen for extended period');
+                proctorGazeAwayStart = Date.now();
+              }
+            } else {
+              proctorGazeAwayStart = null;
+            }
+          }
+        }
+      } else {
+        fallbackFaceDetection(video);
+      }
+    } catch (err) {
+      console.warn('[FACE] Detection error:', err.message);
+      fallbackFaceDetection(video);
+    }
+
+    proctorDetecting = false;
+    updateProctorUI();
+  }, 3000);
+}
+
+function fallbackFaceDetection(video) {
+  // Cached canvas to avoid per-call allocation
+  if (!proctorCanvas) {
+    proctorCanvas = document.createElement('canvas');
+    proctorCanvas.width = 80;
+    proctorCanvas.height = 60;
+  }
+  const ctx = proctorCanvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, 80, 60);
+  try {
+    const imageData = ctx.getImageData(0, 0, 80, 60);
+    let total = 0, count = 0;
+    for (let i = 0; i < imageData.data.length; i += 16) {
+      total += (imageData.data[i] + imageData.data[i+1] + imageData.data[i+2]) / 3;
+      count++;
+    }
+    const avg = total / count;
+    const wasDetected = proctorFaceDetected;
+    proctorFaceDetected = avg > 15 && avg < 240;
+    if (wasDetected && !proctorFaceDetected) {
+      reportViolation('face_not_detected', 'No face detected (fallback mode)');
+    }
+  } catch (e) {}
+}
+
+// Debounce map — prevent reporting same violation type within 2 seconds
+const proctorDebounce = {};
+
+function reportViolation(type, msg) {
+  if (!proctorActive) return;
+  // Debounce: ignore if same violation type was reported in last 2 seconds
+  const now = Date.now();
+  if (proctorDebounce[type] && (now - proctorDebounce[type]) < 2000) return;
+  proctorDebounce[type] = now;
+  proctorViolations++;
+  
+  // Send to server
+  if (socket && socket.connected) {
+    socket.emit('proctor_violation', {
+      room_code: roomCode,
+      violation_type: type,
+      message: msg,
+      count: proctorViolations,
+      max_allowed: MAX_VIOLATIONS
+    });
+  }
+  
+  // Update UI
+  updateProctorUI();
+  
+
+  // At max violations: do NOT auto-disqualify. The server sends the case to the
+  // Grand Master / assigned Master. The participant only sees a notice.
+  if (proctorViolations >= MAX_VIOLATIONS) {
+    showViolationModal(type, msg, true);
+  } else {
+    showViolationModal(type, msg);
+  }
+}
+
+function showViolationModal(type, msg, isReviewNotice) {
+  const modal = document.getElementById('violation-modal');
+  document.getElementById('violation-modal-msg').textContent = msg;
+  document.getElementById('violation-modal-count').textContent = proctorViolations;
+  document.getElementById('violation-modal-max').textContent = MAX_VIOLATIONS;
+  const okBtn = document.getElementById('violation-ok-btn');
+  const waitNote = document.getElementById('violation-wait-note');
+  if (isReviewNotice) {
+    document.getElementById('violation-modal-msg').textContent = 'You reached ' + MAX_VIOLATIONS + ' proctoring violations. Your case is sent to the Grand Master / Master for review.';
+    if (okBtn) okBtn.style.display = 'none';
+    if (waitNote) waitNote.style.display = 'block';
+  } else {
+    if (okBtn) okBtn.style.display = 'inline-block';
+    if (waitNote) waitNote.style.display = 'none';
+  }
+  modal.style.display = 'flex';
+}
+
+function closeViolationModal() {
+  document.getElementById('violation-modal').style.display = 'none';
+}
+
+function handleProctorNotice(d) {
+  showToast('⚠️ ' + (d.message || 'Your case is sent to the Grand Master / Master.'));
+  showViolationModal('review', d.message || '', true);
+}
+
+function handleProctorChance(d) {
+  proctorViolations = 0;
+  proctorActive = true;
+  document.getElementById('violation-modal').style.display = 'none';
+  updateProctorUI();
+  showToast('✅ ' + (d.message || 'You got one more chance. Violations reset.'));
+}
+
+let proctorReviews = [];
+function handleProctorReview(d) {
+  if (!d || !d.participant_sid) return;
+  proctorReviews = proctorReviews.filter(r => r.participant_sid !== d.participant_sid);
+  proctorReviews.push(d);
+  renderProctorReviews();
+  showToast('⚠️ ' + d.participant_name + ' reached ' + d.violation_count + ' violations. Choose an action.');
+}
+function handleProctorReviewResolved(d) {
+  if (!d || !d.participant_sid) return;
+  proctorReviews = proctorReviews.filter(r => r.participant_sid !== d.participant_sid);
+  renderProctorReviews();
+  showToast('Review closed for ' + (d.participant_name || 'participant') + ': ' + (d.action || 'done'));
+}
+function renderProctorReviews() {
+  const panel = document.getElementById('proctor-review-panel');
+  if (!panel) return;
+  if (!proctorReviews.length) { panel.style.display = 'none'; panel.innerHTML = ''; return; }
+  panel.style.display = 'block';
+  panel.innerHTML = proctorReviews.map(r => `
+    <div style="background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.5);border-radius:12px;padding:14px;margin-bottom:10px;">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div><strong style="color:#fca5a5;"><i class="bi bi-exclamation-triangle-fill me-1"></i>Proctoring Review</strong>
+          <span class="small text-white-50 ms-2">${esc(r.participant_name)}${r.team ? ' · ' + esc(r.team) : ''}</span></div>
+        <span class="badge bg-danger">${r.violation_count}/${r.max_allowed || 3} violations</span>
+      </div>
+      <div class="small text-white-50 mb-2">${(r.violations || []).map(v => esc(v.type || '') + ': ' + esc(v.message || '')).join(' · ')}${r.reason ? esc(r.reason) : ''}</div>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-sm btn-danger" onclick="proctorReviewAction('${esc(r.participant_sid)}','disqualify','${esc(r.participant_name).replace(/'/g,'')}')"><i class="bi bi-x-circle me-1"></i>Disqualify &amp; Remove</button>
+        <button class="btn btn-sm btn-success" onclick="proctorReviewAction('${esc(r.participant_sid)}','chance','${esc(r.participant_name).replace(/'/g,'')}')"><i class="bi bi-arrow-counterclockwise me-1"></i>Give One More Chance</button>
+        <button class="btn btn-sm btn-warning text-dark" onclick="proctorReviewAction('${esc(r.participant_sid)}','warn','${esc(r.participant_name).replace(/'/g,'')}')"><i class="bi bi-exclamation-circle me-1"></i>Warn Only</button>
+      </div>
+    </div>`).join('');
+}
+function proctorReviewAction(targetSid, action, name) {
+  if (!socket || !socket.connected) { showToast('Not connected to quiz server.'); return; }
+  if (action === 'disqualify' && !confirm('Disqualify and remove ' + name + ' from the room?')) return;
+  const label = action === 'disqualify' ? 'Disqualified and removed' : (action === 'chance' ? 'Given one more chance' : 'Warned');
+  socket.emit('proctor_review_action', {
+    room_code: roomCode || getGqRoomCode(),
+    target_sid: targetSid,
+    action: action,
+    reason: action === 'disqualify' ? ('Disqualified after ' + MAX_VIOLATIONS + ' violations (Grand Master / Master decision)') : ''
+  });
+  proctorReviews = proctorReviews.filter(r => r.participant_sid !== targetSid);
+  renderProctorReviews();
+  showToast(label + ': ' + name);
+}
+
+function updateProctorUI() {
+  const bar = document.getElementById('proctor-bar');
+  if (!bar || bar.style.display === 'none') return;
+  
+  document.getElementById('proctor-violations').textContent = '⚠️ Violations: ' + proctorViolations + '/' + MAX_VIOLATIONS;
+  
+  const tabEl = document.getElementById('proctor-tab-status');
+  if (proctorTabFocused) {
+    tabEl.innerHTML = '<i class="bi bi-window"></i> Tab: <span style="color:#86efac;">Focused</span>';
+  } else {
+    tabEl.innerHTML = '<i class="bi bi-window"></i> Tab: <span style="color:#f87171;">Away</span>';
+    tabEl.classList.add('blink');
+  }
+  
+  const faceEl = document.getElementById('proctor-face-status');
+  if (proctorFaceDetected) {
+    faceEl.innerHTML = '<i class="bi bi-person"></i> Face: <span style="color:#86efac;">' + (proctorFaceAPILoaded ? 'Detected' : 'Basic') + '</span>';
+  } else {
+    faceEl.innerHTML = '<i class="bi bi-person"></i> Face: <span style="color:#f87171;">Not Visible</span>';
+    faceEl.classList.add('blink');
+  }
+  
+  // Multiple faces count indicator
+  const faceCountEl = document.getElementById('proctor-face-count');
+  if (proctorFaceAPILoaded && proctorFaceCount > 1) {
+    faceCountEl.style.display = 'inline';
+    document.getElementById('proctor-face-count-num').textContent = proctorFaceCount;
+    document.getElementById('proctor-face-count-num').style.color = '#f87171';
+  } else if (proctorFaceAPILoaded && proctorFaceCount === 1) {
+    faceCountEl.style.display = 'inline';
+    document.getElementById('proctor-face-count-num').textContent = '1';
+    document.getElementById('proctor-face-count-num').style.color = '#86efac';
+  } else {
+    faceCountEl.style.display = 'none';
+  }
+  
+  // Gaze direction indicator
+  const gazeEl = document.getElementById('proctor-gaze-status');
+  if (proctorFaceAPILoaded && proctorFaceDetected) {
+    gazeEl.style.display = 'inline';
+    const gazeColors = { center: '#86efac', left: '#fbbf24', right: '#fbbf24', unknown: '#6b7280' };
+    document.getElementById('proctor-gaze-dir').textContent = proctorGazeDir.charAt(0).toUpperCase() + proctorGazeDir.slice(1);
+    document.getElementById('proctor-gaze-dir').style.color = gazeColors[proctorGazeDir] || '#86efac';
+  } else {
+    gazeEl.style.display = 'none';
+  }
+  
+  // Change bar color based on violations
+  if (proctorViolations === 0) {
+    bar.style.background = 'linear-gradient(90deg,rgba(5,150,105,0.95),rgba(22,163,74,0.95))';
+  } else if (proctorViolations === 1) {
+    bar.style.background = 'linear-gradient(90deg,rgba(245,158,11,0.95),rgba(217,119,6,0.95))';
+  } else {
+    bar.style.background = 'linear-gradient(90deg,rgba(220,38,38,0.95),rgba(185,28,28,0.95))';
+  }
+}
+
+function handleProctorViolation(d) {
+  showToast('⚠️ ' + d.message);
+  if (d.count >= d.max_allowed && isMasterUser) {
+    showToast('⚠️ ' + d.participant_name + ' reached ' + d.max_allowed + ' violations. Choose an action in the review card.');
+  }
+}
+
+function handleProctorDisqualified(d) {
+  showToast('🚫 ' + (d.reason || 'You have been disqualified'));
+  proctorActive = false;
+  stopProctoring();
+  // Show disqualification screen
+  document.getElementById('question-area').style.display = 'none';
+  document.getElementById('waiting-area').style.display = 'none';
+  document.getElementById('leaderboard-area').style.display = 'none';
+  document.getElementById('waiting-area').innerHTML = `
+    <div style="text-align:center;padding:40px;">
+      <div style="font-size:4rem;margin-bottom:16px;">🚫</div>
+      <h3 style="font-family:'Saira',sans-serif;font-weight:800;color:#f87171;margin-bottom:8px;">Disqualified</h3>
+      <p style="color:rgba(255,255,255,0.55);">${esc(d.reason || 'You have been disqualified from this exam')}</p>
+    </div>`;
+  document.getElementById('waiting-area').style.display = 'flex';
+}
+
+function handleProctorStatus(d) {
+  // Update proctor status from server
+  if (d.violations !== undefined) {
+    proctorViolations = d.violations;
+    updateProctorUI();
+  }
+}
+
+function handleProctorWarning(d) {
+  // Show prominent warning from administrator
+  showToast('⚠️ ' + (d.message || 'Warning from administrator'));
+  // Also show a modal warning for admin-issued warnings
+  const modal = document.getElementById('violation-modal');
+  document.getElementById('violation-modal-msg').textContent = d.message || 'Warning from administrator';
+  document.getElementById('violation-modal-count').textContent = proctorViolations;
+  document.getElementById('violation-modal-max').textContent = MAX_VIOLATIONS;
+  modal.style.display = 'flex';
+}
+
+let roomMaxParticipants = 150;
+function onRoomState(d){
+  document.getElementById('join-screen').style.display='none';
+  document.getElementById('lobby-screen').style.display='flex';
+  if (d.max_participants) roomMaxParticipants = d.max_participants;
+  myRole = d.role || myRole;
+  isMasterUser = !!(d.is_master || myRole === 'master' || myRole === 'grand_master');
+  isGMUser = (myRole === 'grand_master');
+  const gmRecBtn = document.getElementById('gm-record-btn');
+  if (gmRecBtn) gmRecBtn.style.display = isGMUser ? '' : 'none';
+  document.getElementById('disp-code').textContent = d.room_code;
+  document.getElementById('disp-room-name').textContent = window.__roomTitle || d.room_name;
+  if (d.status === 'waiting') {
+    document.getElementById('disp-status').textContent = isMasterUser ? 'Ready to start the quiz' : 'Waiting for Grand Master / Master to start';
+  } else {
+    document.getElementById('disp-status').textContent = d.status === 'ended' ? 'Quiz Ended' : 'In Progress';
+  }
+  renderParticipants(d.participants||[]);
+  renderTeams(d.teams||{});
+  if (isMasterUser) {
+    document.getElementById('mod-controls').style.display='block';
+    setupMasterExtras();
+    const _rp = document.getElementById('recordings-panel');
+    if (_rp) _rp.style.display = 'block';
+    setTimeout(loadRecordings, 500);
+  }
+  // Auto-connect LiveKit SFU for every quiz room (video/audio for all participants).
+  setTimeout(() => { if (window.LivekitClient && !_lkRoom) connectLiveKitRoom(); }, 800);
+}
+
+function onParticipantJoined(d){
+  const pl = document.getElementById('p-list');
+  pl.insertAdjacentHTML('beforeend',`<div class="p-item"><div class="p-avatar">${d.name[0].toUpperCase()}</div><div><div style="font-weight:600;font-size:.82rem;">${esc(d.name)}</div><div style="font-size:.72rem;color:rgba(255,255,255,.4);">${esc(d.team)}</div></div></div>`);
+  if (d.max_participants) roomMaxParticipants = d.max_participants;
+  document.getElementById('p-count').textContent='('+d.total+' / '+roomMaxParticipants+')';
+  showToast(d.name+' joined!');
+}
+function onParticipantLeft(d){ showToast(d.name+' left.'); }
+
+function renderParticipants(list){
+  document.getElementById('p-list').innerHTML=list.map(p=>`<div class="p-item"><div class="p-avatar">${p.name[0].toUpperCase()}</div><div><div style="font-weight:600;font-size:.82rem;">${esc(p.name)}</div><div style="font-size:.72rem;color:rgba(255,255,255,.4);">${esc(p.team)}</div></div></div>`).join('');
+  document.getElementById('p-count').textContent='('+list.length+' / '+roomMaxParticipants+')';
+}
+
+function renderTeams(teams){
+  document.getElementById('team-list').innerHTML = Object.entries(teams).map(([t,v])=>`<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 14px;font-size:.8rem;"><div style="font-weight:700;color:var(--primary);">${esc(t)}</div><div style="color:rgba(255,255,255,.5);">${v.members.length} member(s)</div></div>`).join('');
+}
+
+function onQuizStarted(){
+  document.getElementById('disp-status').textContent='Quiz in Progress';
+  document.getElementById('mod-start-btn').disabled=true;
+  document.getElementById('mod-next-btn').disabled=false;
+  document.getElementById('waiting-area').style.display='none';
+  // Start proctoring when quiz starts
+  startProctoring();
+}
+
+function onQuestion(q){
+  document.getElementById('waiting-area').style.display='none';
+  document.getElementById('leaderboard-area').style.display='none';
+  const qa = document.getElementById('question-area');
+  qa.style.display='flex';
+  document.getElementById('q-num').textContent = q.index+1;
+  document.getElementById('q-total').textContent = q.total;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('answer-feedback').style.display='none';
+  // Progress
+  document.getElementById('q-progress-fill').style.width=((q.index/q.total)*100)+'%';
+  // Image
+  if(q.image){document.getElementById('q-image').src=q.image;document.getElementById('q-image-wrap').style.display='block';}
+  else document.getElementById('q-image-wrap').style.display='none';
+  // Options
+  const letters=['A','B','C','D','E'];
+  document.getElementById('options-grid').innerHTML=(q.options||[]).map((opt,i)=>`<button class="option-btn" id="opt-${i}" onclick="submitAnswer('${opt.replace(/'/g,"\\'")}',${i})">\
+    <span class="opt-letter">${letters[i]}</span>${esc(opt)}</button>`).join('');
+  // Timer
+  startTimer(q.time_limit||30);
+  // Mod next btn
+  document.getElementById('mod-next-btn').disabled=false;
+}
+
+function startTimer(t){
+  clearInterval(timerInterval);
+  timeLeft=t;
+  document.getElementById('q-timer').textContent=timeLeft;
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('q-timer').textContent=timeLeft;
+    if(timeLeft<=5) document.getElementById('q-timer').style.color='#f87171';
+    else document.getElementById('q-timer').style.color='var(--primary)';
+    if(timeLeft<=0){clearInterval(timerInterval);disableOptions();}
+  },1000);
+}
+
+function submitAnswer(answer,idx){
+  disableOptions();
+  document.getElementById('opt-'+idx)?.classList.add('selected');
+  socket.emit('submit_answer',{room_code:roomCode,answer});
+}
+
+function disableOptions(){
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+}
+
+function onAnswerReceived(d){
+  const fb=document.getElementById('answer-feedback');
+  fb.style.display='block';
+  if(d.correct){fb.style.background='rgba(22,163,74,.25)';fb.style.border='1px solid #16a34a';fb.textContent='Correct! +10 pts';}
+  else{fb.style.background='rgba(220,38,38,.2)';fb.style.border='1px solid #dc2626';fb.textContent='Wrong answer.';}
+  document.getElementById('my-score').textContent=d.team_score||0;
+}
+
+function onTeamAnswered(d){
+  // Show in moderator view which team answered and if correct
+  showToast((d.correct?'✓ ':'✗ ')+d.team+': '+d.answer);
+}
+
+function onQuizEnded(d){
+  clearInterval(timerInterval);
+  document.getElementById('question-area').style.display='none';
+  document.getElementById('waiting-area').style.display='none';
+  const lb=document.getElementById('leaderboard-area');
+  lb.style.display='block';
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('lb-list').innerHTML=(d.leaderboard||[]).map((r,i)=>`
+    <div class="lb-row" style="${i===0?'background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);':''}">
+      <div class="lb-rank">${medals[i]||('#'+(i+1))}</div>
+      <div style="font-weight:600;">${esc(r.team)}</div>
+      <div class="lb-score">${r.score} pts</div>
+    </div>`).join('');
+  // Stop proctoring when quiz ends
+  stopProctoring();
+}
+
+function onChatMessage(d){
+  const msgs=document.getElementById('chat-msgs');
+  msgs.insertAdjacentHTML('beforeend',`<div class="chat-msg"><span class="from">${esc(d.name)}: </span>${esc(d.message)}</div>`);
+  msgs.scrollTop=msgs.scrollHeight;
+  appendTranscript((d.name || 'Participant') + ': ' + (d.message || ''));
+}
+
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const msg=inp.value.trim();
+  if(!msg||!socket) return;
+  socket.emit('quiz_chat',{room_code:roomCode,message:msg});
+  inp.value='';
+}
+
+// Moderator buttons
+document.getElementById('mod-start-btn').onclick=()=>{
+  const qs = parseQuestions();
+  socket.emit('moderator_start_quiz',{room_code:roomCode,questions:qs});
+  document.getElementById('mod-start-btn').disabled=true;
+};
+document.getElementById('mod-next-btn').onclick=()=>{
+  clearInterval(timerInterval);
+  disableOptions();
+  socket.emit('moderator_next_question',{room_code:roomCode});
+};
+
+function parseQuestions(){
+  // Try to load from URL or use default sample
+  try{ return JSON.parse(sessionStorage.getItem('quiz_questions')||'[]'); }catch{return [];}
+}
+
+function showJoinErr(msg){ const e=document.getElementById('join-err'); e.textContent=msg; e.style.display='block'; }
+function showToast(msg){ const t=document.getElementById('status-toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2500); }
+
+// ── WebRTC FUNCTIONALITY ──────────────────────────────────────
+let webrtc = null;
+let localStreamInitialized = false;
+
+function initializeWebRTC() {
+  if (localStreamInitialized) return;
+  const startWrtc = async () => {
+    if (typeof window.QuizWebRTC === 'undefined') return;
+    webrtc = new QuizWebRTC(socket);
+    // Request microphone/camera
+    try {
+      const stream = await webrtc.initializeMedia(true, true);
+      webrtc.displayLocalVideo(document.getElementById('local-video'));
+      localStreamInitialized = true;
+      document.getElementById('video-controls').style.display = 'flex';
+      showToast('Video & Audio initialized. You can now toggle them.');
+    } catch (err) {
+      console.error('Media initialization failed:', err);
+      showToast('Camera/Microphone access denied. Check browser permissions.');
+    }
+  };
+  // quiz-webrtc.js is already loaded with defer; only inject it if missing.
+  if (window.QuizWebRTC) { startWrtc(); return; }
+  const script = document.createElement('script');
+  script.src = 'js/quiz-webrtc.js';
+  script.onload = startWrtc;
+  document.head.appendChild(script);
+}
+
+// Video toggle
+// Grand Master / Master can turn their own video off directly.
+// A participant must get Master / Grand Master approval to turn video off.
+document.getElementById('toggle-video-btn').onclick = async function() {
+  const btn = this;
+  const isOn = btn.dataset.on === 'true';
+  const turningOff = isOn;
+  if (turningOff && !isMasterUser) {
+    // Participant: request approval instead of turning off directly.
+    requestVideoOff();
+    return;
+  }
+  const newState = !isOn;
+  if (webrtc) { try { webrtc.toggleVideo(newState); } catch (e) {} }
+  if (_lkRoom && _lkRoom.localParticipant) { try { await _lkRoom.localParticipant.setCameraEnabled(newState); } catch (e) {} }
+  btn.dataset.on = newState.toString();
+  btn.innerHTML = '<i class="bi bi-' + (newState ? 'camera-video' : 'camera-video-off') + '"></i>';
+  btn.title = newState ? 'Video ON' : 'Video OFF';
+  btn.style.background = newState ? 'var(--primary)' : '#7f1d1d';
+  // Show photo + name placeholder when video is turned off (self).
+  const lv = document.getElementById('local-video');
+  if (!newState) {
+    if (lv) lv.style.display = 'none';
+    if (!document.getElementById('local-video-placeholder')) {
+      const ph = document.createElement('div');
+      ph.id = 'local-video-placeholder';
+      ph.style.cssText = 'position:absolute;bottom:10px;right:10px;width:150px;height:150px;background:#1e293b;border-radius:8px;border:2px solid var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;';
+      ph.innerHTML = `<div style="width:60px;height:60px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.4rem;color:#fff;">${(myName||'U')[0].toUpperCase()}</div><div style="font-size:.72rem;color:#fff;text-align:center;padding:0 4px;">${esc(myName||'You')}</div><div style="font-size:.62rem;color:rgba(255,255,255,.5);">Video off</div>`;
+      lv?.parentNode?.insertBefore(ph, lv);
+    }
+  } else {
+    const ph = document.getElementById('local-video-placeholder');
+    if (ph) ph.remove();
+    if (lv) lv.style.display = '';
+  }
+};
+
+// Audio toggle
+document.getElementById('toggle-audio-btn').onclick = function() {
+  if (!webrtc) return;
+  const btn = this;
+  const isOn = btn.dataset.on === 'true';
+  webrtc.toggleAudio(!isOn);
+  btn.dataset.on = (!isOn).toString();
+  btn.innerHTML = '<i class="bi bi-' + (!isOn ? 'mic' : 'mic-mute') + '"></i>';
+  btn.title = !isOn ? 'Audio ON' : 'Audio OFF';
+  btn.style.background = !isOn ? 'var(--primary)' : '#7f1d1d';
+};
+
+// WebRTC Event Handlers
+async function handleWebRTCOffer(data) {
+  if (!webrtc) return;
+  await webrtc.handleOffer(data.from, data.offer);
+}
+
+async function handleWebRTCAnswer(data) {
+  if (!webrtc) return;
+  await webrtc.handleAnswer(data.from, data.answer);
+}
+
+async function handleICECandidate(data) {
+  if (!webrtc) return;
+  await webrtc.handleIceCandidate(data.from, data.candidate);
+}
+
+function handleMediaStatus(data) {
+  showToast(`${data.participant_name}: ${data.video_enabled ? '📹' : '❌'} ${data.audio_enabled ? '🎤' : '🔇'}`);
+}
+
+function handleAdminMute(data) {
+  if (webrtc) {
+    webrtc.toggleAudio(false);
+    const btn = document.getElementById('toggle-audio-btn');
+    if (btn) {
+      btn.dataset.on = 'false';
+      btn.innerHTML = '<i class="bi bi-mic-mute"></i>';
+      btn.title = 'Audio OFF';
+      btn.style.background = '#7f1d1d';
+      btn.disabled = true;
+    }
+    showToast('⚠️ You have been muted by the administrator');
+  }
+}
+
+function handleTeamMute(data) {
+  if (webrtc) {
+    webrtc.toggleAudio(false);
+    showToast('⚠️ Your team has been muted by the administrator');
+  }
+}
+
+function handleAudioEnabled(data) {
+  if (webrtc) {
+    webrtc.toggleAudio(true);
+    const btn = document.getElementById('toggle-audio-btn');
+    if (btn) {
+      btn.dataset.on = 'true';
+      btn.innerHTML = '<i class="bi bi-mic"></i>';
+      btn.title = 'Audio ON';
+      btn.style.background = 'var(--primary)';
+      btn.disabled = false;
+    }
+    showToast('✓ You have been unmuted');
+  }
+}
+
+function handleRecordingStarted(data) {
+  document.getElementById('recording-btn').style.display = 'inline-flex';
+  showToast('Recording started by administrator');
+}
+
+function handleRecordingStopped(data) {
+  document.getElementById('recording-btn').style.display = 'none';
+  showToast('Recording stopped. Duration: ' + Math.round(data.duration) + 's');
+  setTimeout(loadRecordings, 1500);
+}
+
+async function loadRecordings() {
+  const panel = document.getElementById('recordings-panel');
+  const list = document.getElementById('recordings-list');
+  if (!panel || !list) return;
+  const code = getGqRoomCode();
+  try {
+    const res = await fetch(GQ_API + '/quiz/recordings' + (code && code !== '——' ? ('?room_code=' + encodeURIComponent(code)) : ''), { headers: getGqHeaders() });
+    const j = await res.json();
+    if (!j || !j.success) return;
+    const rows = j.data || j.data?.data || [];
+    const arr = Array.isArray(rows) ? rows : (rows.data || []);
+    if (!arr.length) { list.innerHTML = '<span class="text-white-50">No recordings yet.</span>'; return; }
+    const sa = (JSON.parse(localStorage.getItem('aisu_user') || '{}').role === 'super_admin');
+    list.innerHTML = arr.map(r => {
+      const dur = r.duration_sec ? Math.round(r.duration_sec) + 's' : '';
+      const dt = r.created_at || '';
+      const viewUrl = GQ_API + '/quiz/recordings/' + encodeURIComponent(r.id) + '/view';
+      const dlUrl = GQ_API + '/quiz/recordings/' + encodeURIComponent(r.id) + '/download';
+      return `<div class="d-flex align-items-center justify-content-between gap-2 mb-2 p-2 rounded" style="background:rgba(255,255,255,.06);">
+        <div style="min-width:0;">
+          <div class="fw-600" style="font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.file_name || r.id)}</div>
+          <div class="text-white-50" style="font-size:.68rem;">${esc(r.room_code || '')} ${dur} ${dt}</div>
+        </div>
+        <div class="d-flex gap-1 flex-shrink-0">
+          ${sa ? `<a class="btn btn-xs btn-success py-0 px-2" style="font-size:.7rem;" href="${viewUrl}" target="_blank">View</a>` : `<a class="btn btn-xs btn-secondary py-0 px-2" style="font-size:.7rem;" href="${viewUrl}" target="_blank">View</a>`}
+          ${sa ? `<a class="btn btn-xs btn-primary py-0 px-2" style="font-size:.7rem;" href="${dlUrl}">Download</a>` : ''}
+          ${sa ? `<button class="btn btn-xs btn-danger py-0 px-2" style="font-size:.7rem;" onclick="deleteRecording('${esc(r.id)}')">Delete</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) { console.warn('loadRecordings failed', e); }
+}
+
+async function deleteRecording(id) {
+  if (!confirm('Delete this recording?')) return;
+  try {
+    const res = await fetch(GQ_API + '/quiz/recordings/' + encodeURIComponent(id), { method: 'DELETE', headers: getGqHeaders() });
+    const j = await res.json();
+    if (j && j.success) { showToast('Recording deleted.'); loadRecordings(); }
+    else showToast('Delete failed: ' + (j?.message || 'error'));
+  } catch (e) { showToast('Delete failed.'); }
+}
+
+// ── Video off approval flow (participant asks, Master/GM approves) ──
+let _videoOffParticipants = {}; // sid -> name
+function requestVideoOff() {
+  if (!socket || !socket.connected) { showToast('Not connected'); return; }
+  socket.emit('video_off_request', { room_code: roomCode, name: myName });
+  showToast('Video off request sent to Master / Grand Master for approval.');
+}
+function handleVideoOffRequest(d) {
+  if (!d) return;
+  if (!isMasterUser) return; // only masters handle
+  _videoOffParticipants[d.requester_sid] = d.requester_name;
+  renderVideoOffPanel();
+  showToast(d.requester_name + ' requested to turn off their video.');
+}
+function approveVideoOff(sid) {
+  if (!socket || !socket.connected) return;
+  socket.emit('video_off_approve', { room_code: roomCode, target_sid: sid });
+  // mark as off
+  if (!_videoOffParticipants[sid]) _videoOffParticipants[sid] = 'Participant';
+  _videoOffParticipants[sid + '_off'] = true;
+  renderVideoOffPanel();
+  showToast('Approved. Participant video will turn off.');
+}
+function forceVideoOn(sid) {
+  if (!socket || !socket.connected) return;
+  socket.emit('force_video_on', { room_code: roomCode, target_sid: sid });
+  delete _videoOffParticipants[sid];
+  delete _videoOffParticipants[sid + '_off'];
+  renderVideoOffPanel();
+  showToast('Requested participant to turn video back on.');
+}
+function renderVideoOffPanel() {
+  const panel = document.getElementById('video-off-panel');
+  const list = document.getElementById('video-off-list');
+  if (!panel || !list) return;
+  const sids = Object.keys(_videoOffParticipants).filter(k => !k.endsWith('_off'));
+  if (!sids.length) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  list.innerHTML = sids.map(sid => {
+    const name = _videoOffParticipants[sid];
+    const isOff = !!_videoOffParticipants[sid + '_off'];
+    return `<div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+      <span>${esc(name)} ${isOff ? '<span class="badge bg-secondary ms-1">video off</span>' : '<span class="badge bg-warning text-dark ms-1">requesting</span>'}</span>
+      <span class="d-flex gap-1">
+        ${!isOff ? `<button class="btn btn-xs btn-success py-0 px-2" style="font-size:.72rem;" onclick="approveVideoOff('${sid}')">Approve Off</button>` : ''}
+        ${isOff ? `<button class="btn btn-xs btn-primary py-0 px-2" style="font-size:.72rem;" onclick="forceVideoOn('${sid}')">Turn On</button>` : ''}
+      </span>
+    </div>`;
+  }).join('');
+}
+function handleVideoOffApproved() {
+  // turn off local camera
+  if (webrtc) { try { webrtc.toggleVideo(false); } catch (e) {} }
+  // LiveKit camera off
+  if (_lkRoom && _lkRoom.localParticipant) { try { _lkRoom.localParticipant.setCameraEnabled(false); } catch (e) {} }
+  // show placeholder tile with photo + name
+  const lv = document.getElementById('local-video');
+  if (lv) {
+    const ph = document.createElement('div');
+    ph.id = 'local-video-placeholder';
+    ph.style.cssText = 'position:absolute;bottom:10px;right:10px;width:150px;height:150px;background:#1e293b;border-radius:8px;border:2px solid var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;';
+    ph.innerHTML = `<div style="width:60px;height:60px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.4rem;color:#fff;">${(myName||'U')[0].toUpperCase()}</div><div style="font-size:.72rem;color:#fff;text-align:center;padding:0 4px;">${esc(myName||'You')}</div><div style="font-size:.62rem;color:rgba(255,255,255,.5);">Video off</div>`;
+    lv.style.display = 'none';
+    lv.parentNode?.insertBefore(ph, lv);
+  }
+  showToast('Your video has been turned off by Master / Grand Master.');
+}
+function handleForceVideoOn() {
+  // remove placeholder
+  const ph = document.getElementById('local-video-placeholder');
+  if (ph) ph.remove();
+  const lv = document.getElementById('local-video');
+  if (lv) lv.style.display = '';
+  if (webrtc) { try { webrtc.toggleVideo(true); } catch (e) {} }
+  if (_lkRoom && _lkRoom.localParticipant) { try { _lkRoom.localParticipant.setCameraEnabled(true); } catch (e) {} }
+  showToast('Your video has been turned back on by Master / Grand Master.');
+}
+
+function handleFinalResults(data) {
+  console.log('Final results:', data.results);
+  showToast('Final scores announced! Check the leaderboard.');
+}
+
+// Recording + Finalize buttons for Grand Master / Masters
+let _masterExtrasDone = false;
+function setupMasterExtras() {
+  if (_masterExtrasDone) return;
+  _masterExtrasDone = true;
+  const modControls = document.getElementById('mod-controls');
+  if (modControls) {
+    const recButtons = isGMUser ? `
+        <button id="rec-start-btn" class="btn btn-sm" style="background:#dc2626;color:#fff;border:0;padding:8px 14px;border-radius:6px;margin-right:8px;">
+          <i class="bi bi-circle-fill"></i> Start Recording
+        </button>
+        <button id="rec-stop-btn" class="btn btn-sm" style="background:#7f1d1d;color:#fff;border:0;padding:8px 14px;border-radius:6px;display:none;">
+          <i class="bi bi-stop-fill"></i> Stop Recording
+        </button>
+    ` : '';
+    modControls.innerHTML += `
+      <div style="margin-top:10px;border-top:1px solid rgba(255,111,15,.3);padding-top:10px;">
+        ${recButtons}
+        ${isGMUser ? `<button id="finalize-scores-btn" class="btn btn-sm" style="background:#059669;color:#fff;border:0;padding:8px 14px;border-radius:6px;">
+          <i class="bi bi-check2-circle"></i> Finalize Scores
+        </button>` : ''}
+      </div>
+    `;
+    if (isGMUser) {
+    document.getElementById('rec-start-btn').onclick = () => {
+      socket.emit('admin_start_recording', { room_code: roomCode });
+      document.getElementById('rec-start-btn').style.display = 'none';
+      document.getElementById('rec-stop-btn').style.display = 'inline-block';
+    };
+    
+    document.getElementById('rec-stop-btn').onclick = () => {
+      socket.emit('admin_stop_recording', { room_code: roomCode });
+      document.getElementById('rec-start-btn').style.display = 'inline-block';
+      document.getElementById('rec-stop-btn').style.display = 'none';
+    };
+    }
+    if (isGMUser) {
+      const fb = document.getElementById('finalize-scores-btn');
+      if (fb) fb.onclick = () => { socket.emit('admin_finalize_scores', { room_code: roomCode }); };
+    }
+  }
+}
+
+// Initialize browser WebRTC only for small rooms without an external meeting link.
+// For 20+ people, video/audio must use the external Zoom / Google Meet / Teams link.
+const originalOnRoomState = onRoomState;
+onRoomState = function(d) {
+  originalOnRoomState.call(this, d);
+  if (window.__useExternalVideo) return;
+  setTimeout(() => {
+    if (!localStreamInitialized) {
+      initializeWebRTC();
+    }
+  }, 500);
+};
+function esc(s){ const d=document.createElement('div');d.textContent=String(s||'');return d.innerHTML; }
+
+// ── GROUP QUIZ REST POLLING, 3 ROUNDS, BUZZER, SCREEN SHARE, PIP & RECORDING ─
+let _gqRecorder = null, _gqRecChunks = [], _gqRecId = null, _gqRecStart = null;
+let _gqDeadline = 0, _gqQuestionKey = '', _gqRevealed = false;
+
+function updateGqTimer() {
+  const el = document.getElementById('gq-question-timer');
+  if (!el) return;
+  if (!_gqDeadline) { el.textContent = '--'; return; }
+  const left = Math.max(0, Math.ceil((_gqDeadline - Date.now()) / 1000));
+  el.textContent = left;
+  el.style.color = left <= 5 ? '#f87171' : '#fbbf24';
+  const up = document.getElementById('gq-time-up');
+  if (up) up.style.display = (left <= 0 && !_gqRevealed) ? 'block' : 'none';
+}
+setInterval(updateGqTimer, 1000);
+
+function getGqRoomCode() {
+  return (document.getElementById('disp-code')?.textContent || new URLSearchParams(location.search).get('room') || new URLSearchParams(location.search).get('code') || '').trim().toUpperCase();
+}
+function getGqHeaders() {
+  const t = localStorage.getItem('aisu_token') || '';
+  return { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) };
+}
+
+async function pollGroupQuizRoom() {
+  const code = getGqRoomCode();
+  if (!code || code === '——') return;
+  try {
+    const res = await fetch(GQ_API + '/quiz/rooms/' + encodeURIComponent(code), { headers: getGqHeaders() });
+    const json = await res.json();
+    if (!json.success || !json.data) return;
+    const d = json.data, m = d.meta || {};
+    document.getElementById('gq-role-badge').textContent = (d.role_in_room || 'participant').replace('_', ' ').toUpperCase();
+    document.getElementById('gq-round-badge').textContent = 'Round ' + (m.round || 1) + ((m.round === 3) ? ' (Buzzer)' : '') + (d.status==='break' ? ' [ON BREAK]' : d.status==='ended' ? ' [ENDED]' : '');
+    const dispStatus = document.getElementById('disp-status');
+    if (dispStatus) dispStatus.textContent = d.status==='active' ? 'Quiz in Progress' : d.status==='break' ? 'On Break' : d.status==='ended' ? 'Quiz Ended' : 'Waiting for Grand Master / Master';
+    document.getElementById('gq-target-group').textContent = 'Active Group: ' + (m.target_group || '—');
+    const logBox = document.getElementById('gq-answer-log');
+    if (logBox) {
+      const logs = m.answer_log || [];
+      logBox.innerHTML = logs.length ? ('<strong>Answer Log:</strong> ' + logs.slice(-8).map(l => `R${l.round} Q${(l.q_index||0)+1}: ${esc(l.group)} (${esc(l.responder)}) → ${esc(l.chosen_option||'—')} ${l.is_correct?'✅':'❌'}`).join(' | ')) : '';
+    }
+
+    const total = d.total_questions || 0;
+    const sel = m.selected_questions || [], passed = m.passed_questions || [];
+    const leftCount = Math.max(0, total - sel.length);
+    document.getElementById('gq-q-tracker').textContent = `Selected: ${sel.length} | Passed: ${passed.length} | Left: ${leftCount}`;
+
+    const scores = m.group_scores || {};
+    document.getElementById('gq-group-scores').innerHTML = Object.entries(scores).map(([g, sc]) =>
+      `<span class="badge bg-dark border border-warning px-3 py-2">${esc(g)}: <strong class="text-warning">${sc}</strong></span>`
+    ).join('') || '<span class="small text-white-50">No group scores yet</span>';
+
+    let numsHtml = '';
+    for (let i = 0; i < total; i++) {
+      const cls = passed.includes(i) ? 'bg-warning text-dark' : (sel.includes(i) ? 'bg-success text-white' : 'bg-secondary text-white');
+      numsHtml += `<span class="badge ${cls}" title="${passed.includes(i)?'Passed':sel.includes(i)?'Selected':'Left'}">Q${i+1}</span>`;
+    }
+    document.getElementById('gq-q-numbers').innerHTML = numsHtml;
+
+    const isMaster = d.role_in_room === 'master' || d.role_in_room === 'grand_master';
+    document.getElementById('gq-master-controls').style.display = isMaster ? '' : 'none';
+    const _lp = document.getElementById('gq-leader-panel');
+    if (_lp) _lp.style.display = isMaster ? 'none' : '';
+    const breakBanner = document.getElementById('gq-break-banner');
+    if (breakBanner) breakBanner.style.display = (d.status === 'break') ? 'flex' : 'none';
+    const contBtn = document.getElementById('gq-continue-btn');
+    if (contBtn) contBtn.style.display = isMaster ? '' : 'none';
+    document.getElementById('gq-gm-only').style.display = d.role_in_room === 'grand_master' ? '' : 'none';
+    document.getElementById('gq-buzzer-wrap').style.display = (!isMaster && m.round === 3) ? '' : 'none';
+
+    const buzzBtn = document.getElementById('gq-buzzer-btn');
+    if (buzzBtn) {
+      buzzBtn.disabled = !(m.round === 3 && m.buzzer_armed && !m.buzzer_winner);
+      document.getElementById('gq-buzzer-status').textContent = m.buzzer_winner
+        ? `Buzzed first: ${m.buzzer_winner.group} (${m.buzzer_winner.name})`
+        : (m.buzzer_armed ? 'BUZZER ARMED! Click now to answer!' : 'Waiting for Master / Grand Master to select a question...');
+    }
+
+    // Active question + answer timer for every role (participant and Master/Grand Master)
+    const curQIdx = parseInt(m.selected_q_index, 10);
+    const qBox = document.getElementById('gq-question-box');
+    const curQ = (d.questions || {})[curQIdx];
+    _gqRevealed = !!m.question_revealed;
+    // Hide the socket "waiting" block while a REST group-quiz question is active
+    const waitArea = document.getElementById('waiting-area');
+    if (waitArea && document.getElementById('question-area')?.style.display !== 'flex') {
+      waitArea.style.display = (d.status === 'waiting' && curQIdx < 0) ? 'flex' : 'none';
+    }
+    if (curQIdx >= 0 && curQ) {
+      qBox.style.display = 'block';
+      const limit = parseInt(d.question_time_limit || curQ.time_limit || 30, 10) || 30;
+      document.getElementById('gq-q-label').textContent = `Question ${curQIdx + 1}${m.target_group ? ' — ' + m.target_group : ''} — Answer time: ${limit}s`;
+      document.getElementById('gq-question-text').textContent = curQ.question || curQ.text || '';
+      const opts = curQ.options || [];
+      document.getElementById('gq-question-options').innerHTML = opts.map((o, i) =>
+        `<span class="badge bg-dark border border-secondary p-2 text-start" style="white-space:normal;font-size:.8rem;max-width:300px;">${String.fromCharCode(65 + i)}. ${esc(o)}</span>`
+      ).join('');
+      const key = curQIdx + '|' + (m.question_started_at || '') + '|' + limit;
+      if (key !== _gqQuestionKey) {
+        _gqQuestionKey = key;
+        const startedMs = m.question_started_at ? Date.parse(m.question_started_at) : NaN;
+        _gqDeadline = (isFinite(startedMs) ? startedMs : Date.now()) + limit * 1000;
+      }
+      const ansEl = document.getElementById('gq-answer-reveal');
+      if (_gqRevealed) {
+        ansEl.style.display = 'block';
+        if (curQ.answer || curQ.correct_answer) {
+          ansEl.innerHTML = `<strong>Answer:</strong> ${esc(curQ.answer || curQ.correct_answer)}${curQ.explanation ? ' — ' + esc(curQ.explanation) : ''}`;
+        } else {
+          ansEl.innerHTML = '<strong>Answer revealed by Grand Master / Master.</strong>';
+        }
+      } else {
+        ansEl.style.display = 'none';
+      }
+      updateGqTimer();
+    } else {
+      qBox.style.display = 'none';
+      _gqQuestionKey = '';
+      _gqDeadline = 0;
+    }
+
+    if (isMaster) {
+      // Keep the room question bank ready for the Socket.IO quiz controls (with per-question time limit)
+      try { sessionStorage.setItem('quiz_questions', JSON.stringify(Object.values(d.questions || {}))); } catch(e) {}
+      const qObj = (d.questions || {})[m.selected_q_index];
+      const ansBox = document.getElementById('gq-master-answer-box');
+      if (qObj) {
+        ansBox.style.display = '';
+        ansBox.innerHTML = `<strong>Master View (Q${(m.selected_q_index||0)+1}):</strong> ${esc(qObj.question||qObj.text)}<br><strong>Answer:</strong> ${esc(qObj.answer||qObj.correct_answer||'—')}${qObj.explanation?'<br><strong>Explanation:</strong> '+esc(qObj.explanation):''}`;
+      } else { ansBox.style.display = 'none'; }
+      const alerts = m.cheat_alerts || [];
+      document.getElementById('gq-cheat-alerts').innerHTML = alerts.length
+        ? '<strong>Anti-Cheat Alerts:</strong> ' + alerts.slice(-5).map(a => `${esc(a.participant)} (${esc(a.reason)})`).join(' | ')
+        : '';
+    }
+  } catch (e) {}
+}
+setInterval(pollGroupQuizRoom, 3000);
+
+async function gqUpdateState(payload) {
+  const code = getGqRoomCode(); if (!code) return;
+  const res = await fetch(GQ_API + '/quiz/rooms/' + encodeURIComponent(code) + '/state', { method:'POST', headers: getGqHeaders(), body: JSON.stringify(payload) });
+  const j = await res.json();
+  if (!j.success) alert(j.message || 'Action failed');
+  pollGroupQuizRoom();
+}
+function gqSendQuestion() {
+  const qIdx = Math.max(0, parseInt(document.getElementById('gq-q-idx-input').value || '1', 10) - 1);
+  const grp = document.getElementById('gq-target-input').value.trim();
+  gqUpdateState({ selected_q_index: qIdx, target_group: grp, status: 'active' });
+}
+function gqPassQuestion() {
+  const grp = prompt('Pass active question to which Group/Team?');
+  if (grp) gqUpdateState({ pass_to_group: grp.trim() });
+}
+function gqAwardMarks(isDirect) {
+  const grp = document.getElementById('gq-target-input').value.trim() || prompt('Award marks to which Group?');
+  if (!grp) return;
+  const pts = parseInt(prompt((isDirect ? 'Direct' : 'Pass') + ' marks to award to ' + grp + ':', isDirect ? '10' : '5') || '0', 10);
+  if (pts) gqUpdateState({ award_group: grp, award_points: pts });
+}
+function gqMarkAnswered() {
+  const grp = document.getElementById('gq-target-input').value.trim() || prompt('Answering Group:');
+  const chosen = prompt('Option chosen by team (e.g. A / B / text):') || '';
+  const responder = prompt('Name of the team member who answered:') || '';
+  const isCorrect = confirm('Was the answer correct? (OK = Yes, Cancel = No)');
+  gqUpdateState({ mark_answered: true, responder_group: grp, responder_name: responder, chosen_option: chosen, is_correct: isCorrect });
+}
+function gqSetLeader() {
+  const grp = document.getElementById('gq-target-input').value.trim() || prompt('Team Name:');
+  const ldr = document.getElementById('gq-leader-name').value.trim();
+  if (grp && ldr) gqUpdateState({ set_leader_group: grp, set_leader_name: ldr });
+}
+function gqEliminateGroup() {
+  const g = document.getElementById('gq-elim-group').value.trim();
+  if (g && confirm('Eliminate "' + g + '"? (They will receive Participation Certificate only)')) {
+    gqUpdateState({ eliminate_groups: [g] });
+  }
+}
+async function gqSetSpeaker() {
+  const code = getGqRoomCode(); if (!code) return;
+  const group = document.getElementById('gq-speaker-group').value.trim();
+  const speaker_name = document.getElementById('gq-speaker-name').value.trim();
+  if (!group || !speaker_name) { alert('Enter Team and Member Name'); return; }
+  const res = await fetch(GQ_API + '/quiz/rooms/' + encodeURIComponent(code) + '/speaker', {
+    method: 'POST', headers: getGqHeaders(), body: JSON.stringify({ group, speaker_name })
+  });
+  const j = await res.json();
+  alert(j.message || 'Speaker assigned');
+  pollGroupQuizRoom();
+}
+async function pressRound3Buzzer() {
+  const code = getGqRoomCode(); if (!code) return;
+  const u = JSON.parse(localStorage.getItem('aisu_user') || '{}');
+  const res = await fetch(GQ_API + '/quiz/rooms/' + encodeURIComponent(code) + '/buzz', {
+    method:'POST', headers: getGqHeaders(), body: JSON.stringify({ name: u.name || 'Participant', group: document.getElementById('gq-target-input')?.value || 'My Team' })
+  });
+  const j = await res.json();
+  alert(j.message || 'Buzzer pressed');
+  pollGroupQuizRoom();
+}
+
+async function startQuizScreenShare() {
+  if (_lkRoom && _lkRoom.state === 'connected') {
+    try {
+      const enabled = _lkRoom.localParticipant.isScreenShareEnabled;
+      await _lkRoom.localParticipant.setScreenShareEnabled(!enabled);
+      return;
+    } catch (e) {}
+  }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    const v = document.getElementById('local-video');
+    if (v) v.srcObject = stream;
+  } catch (e) { alert('Screen share cancelled or unavailable.'); }
+}
+
+let _lkRoom = null;
+async function connectLiveKitRoom() {
+  const code = getGqRoomCode();
+  if (!code || code === '——') { alert('Join a room first.'); return; }
+  if (!window.LivekitClient) { alert('LiveKit SDK not loaded; using browser WebRTC fallback.'); return; }
+  const btn = document.getElementById('lk-connect-btn');
+  btn.disabled = true; btn.textContent = 'Connecting LiveKit...';
+  try {
+    const u = JSON.parse(localStorage.getItem('aisu_user') || '{}');
+    const res = await fetch(GQ_API + '/quiz/rooms/' + encodeURIComponent(code) + '/livekit-token', {
+      method: 'POST', headers: getGqHeaders(), body: JSON.stringify({ name: u.name || 'Participant' })
+    });
+    const j = await res.json();
+    if (!j.success || !j.data?.token) throw new Error(j.message || 'Token error');
+    const room = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
+    const LK_PAGE_SIZE = 20;
+    let _lkTrackEls = []; // {el, identity, participant}
+    let _lkPage = 0;
+    let _lkActiveSpeakers = new Set();
+    function _lkRenderGrid() {
+      const grid = document.getElementById('video-grid-container');
+      if (!grid) return;
+      // remove previously rendered remote track els (keep local-video)
+      Array.from(grid.children).forEach(c => { if (c.id !== 'local-video') c.remove(); });
+      // sort: active speakers first, then by identity
+      const sorted = _lkTrackEls.slice().sort((a, b) => {
+        const aAct = _lkActiveSpeakers.has(a.identity) ? 0 : 1;
+        const bAct = _lkActiveSpeakers.has(b.identity) ? 0 : 1;
+        if (aAct !== bAct) return aAct - bAct;
+        return String(a.identity).localeCompare(String(b.identity));
+      });
+      const totalPages = Math.max(1, Math.ceil(sorted.length / LK_PAGE_SIZE));
+      if (_lkPage >= totalPages) _lkPage = totalPages - 1;
+      if (_lkPage < 0) _lkPage = 0;
+      const slice = sorted.slice(_lkPage * LK_PAGE_SIZE, (_lkPage + 1) * LK_PAGE_SIZE);
+      slice.forEach(item => {
+        if (_lkActiveSpeakers.has(item.identity)) {
+          item.el.style.border = '2px solid #22c55e';
+          item.el.style.boxShadow = '0 0 12px rgba(34,197,94,.6)';
+        } else {
+          item.el.style.border = '1px solid rgba(255,255,255,.25)';
+          item.el.style.boxShadow = 'none';
+        }
+        grid.appendChild(item.el);
+      });
+      const pager = document.getElementById('video-grid-pager');
+      const info = document.getElementById('video-grid-pageinfo');
+      if (pager) pager.style.display = (sorted.length > LK_PAGE_SIZE) ? 'flex' : 'none';
+      if (info) info.textContent = 'Page ' + (_lkPage + 1) + ' / ' + totalPages;
+    }
+    window.lkGridPrev = function () { if (_lkPage > 0) { _lkPage--; _lkRenderGrid(); } };
+    window.lkGridNext = function () { _lkPage++; _lkRenderGrid(); };
+
+    room.on(LivekitClient.RoomEvent.TrackSubscribed, (track, pub, participant) => {
+      if (track.kind === 'audio') {
+        const el = track.attach();
+        el.style.cssText = 'display:none;';
+        _lkTrackEls.push({ el: el, identity: participant.identity, participant: participant });
+        _lkRenderGrid();
+        try { el.play(); } catch (e) {}
+        return;
+      }
+      if (track.kind === 'video') {
+        const el = track.attach();
+        el.dataset.lkIdentity = participant.identity;
+        el.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = 'position:relative;width:180px;height:135px;flex:0 0 auto;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.25);';
+        wrapper.appendChild(el);
+        const label = document.createElement('div');
+        label.textContent = participant.name || participant.identity;
+        label.style.cssText = 'position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;padding:2px 6px;border-radius:4px;pointer-events:none;';
+        wrapper.appendChild(label);
+        _lkTrackEls.push({ el: wrapper, identity: participant.identity, participant: participant });
+        _lkRenderGrid();
+      }
+    });
+    room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track) => {
+      track.detach().forEach(el => {
+        _lkTrackEls = _lkTrackEls.filter(t => t.el !== el);
+        el.remove();
+      });
+      _lkRenderGrid();
+    });
+    room.on(LivekitClient.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+      _lkActiveSpeakers = new Set((speakers || []).map(s => s.identity));
+      _lkRenderGrid();
+    });
+    await room.connect(j.data.url, j.data.token);
+    await room.localParticipant.enableCameraAndMicrophone();
+    _lkRoom = room;
+    window._lkRoom = room;
+    const _vc = document.getElementById('video-controls');
+    if (_vc) _vc.style.display = 'flex';
+    // Display local video in the local-video element
+    try {
+      const localVid = room.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera)?.track;
+      if (localVid) {
+        const el = localVid.attach();
+        const lv = document.getElementById('local-video');
+        if (lv) { lv.srcObject = null; lv.replaceWith(el); el.id = 'local-video'; el.style.cssText = 'position:absolute;bottom:10px;right:10px;width:150px;height:150px;background:#000;border-radius:8px;border:2px solid var(--primary);object-fit:cover;';
+          const lbl = document.createElement('div'); lbl.id = 'local-video-name'; lbl.textContent = myName || 'You'; lbl.style.cssText = 'position:absolute;bottom:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;padding:2px 6px;border-radius:4px;pointer-events:none;'; el.parentNode?.appendChild(lbl); }
+      }
+    } catch (e) { console.warn('local video attach failed', e); }
+    startLiveTranscript();
+    btn.innerHTML = '<i class="bi bi-broadcast"></i>';
+    btn.title = 'LiveKit connected';
+    btn.style.background = '#15803d';
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-broadcast"></i>';
+    btn.title = 'Connect LiveKit SFU';
+    alert('LiveKit server not reachable (' + (e.message || 'ws://localhost:7880') + '). Using browser WebRTC fallback.');
+  }
+}
+async function toggleInternalAudio() {
+  const btn = document.getElementById('toggle-internal-audio-btn');
+  if (!_lkRoom) { alert('LiveKit not connected yet.'); return; }
+  const enabled = btn.dataset.enabled !== 'false';
+  btn.dataset.enabled = enabled ? 'false' : 'true';
+  btn.style.opacity = enabled ? '0.55' : '1';
+  btn.innerHTML = '<i class="bi bi-people-fill"></i>';
+  btn.title = enabled ? 'Internal muted' : 'Internal team audio';
+  // Keep the microphone published; internal channel is represented by a mute state.
+  if (_lkRoom.localParticipant) {
+    try { await _lkRoom.localParticipant.setMicrophoneEnabled(!enabled); } catch (e) {}
+  }
+}
+function toggleTranscriptPanel() {
+  const p = document.getElementById('lk-transcript-panel');
+  if (p) p.style.display = (p.style.display === 'none' ? 'block' : 'none');
+}
+function toggleNotesPanel() {
+  const p = document.getElementById('lk-notes-panel');
+  if (p) p.style.display = (p.style.display === 'none' ? 'block' : 'none');
+}
+function appendTranscript(text) {
+  const el = document.getElementById('lk-transcript');
+  if (!el || !text) return;
+  const line = document.createElement('div');
+  line.textContent = text;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+// Start browser speech recognition for a simple live transcript when supported.
+let _speechRec = null;
+function startLiveTranscript() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  try {
+    _speechRec = new SR();
+    _speechRec.continuous = true;
+    _speechRec.interimResults = true;
+    _speechRec.lang = 'en-IN';
+    _speechRec.onresult = (e) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) appendTranscript(e.results[i][0].transcript);
+      }
+    };
+    _speechRec.start();
+  } catch (e) { console.warn('Speech recognition unavailable', e); }
+}
+async function toggleQuizPiP() {
+  const v = document.getElementById('local-video');
+  try {
+    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+    else if (v && v.requestPictureInPicture) await v.requestPictureInPicture();
+  } catch (e) { alert('Picture-in-Picture requires active video.'); }
+}
+async function toggleProgramRecording() {
+  const btn = document.getElementById('gm-record-btn');
+  if (_gqRecorder && _gqRecorder.state === 'recording') {
+    _gqRecorder.stop();
+    btn.innerHTML = '<i class="bi bi-record-circle"></i>';
+    btn.title = 'Record program';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    _gqRecChunks = [];
+    _gqRecId = 'REC-' + Math.random().toString(36).substr(2, 9);
+    _gqRecStart = Date.now();
+    _gqRecorder = new MediaRecorder(stream);
+    _gqRecorder.ondataavailable = e => { if (e.data.size) _gqRecChunks.push(e.data); };
+    _gqRecorder.onstop = async () => {
+      const blob = new Blob(_gqRecChunks, { type: 'video/webm' });
+      // Local download for the Grand Master (super admin).
+      try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'group-quiz-recording.webm'; a.click(); } catch (e) {}
+      // Upload to server so masters can view the recording and only super admin can download.
+      try {
+        const fd = new FormData();
+        fd.append('file', blob, 'group-quiz-recording.webm');
+        fd.append('room_code', roomCode);
+        fd.append('recording_id', _gqRecId || '');
+        fd.append('duration', String(Math.round((Date.now() - (_gqRecStart || Date.now())) / 1000)));
+        const res = await fetch(GQ_API + '/quiz/recordings/upload', { method: 'POST', headers: { 'Authorization': 'Bearer ' + authToken }, body: fd });
+        const j = await res.json();
+        if (j && j.success) showToast('Recording saved to server (super admin download only).');
+        else showToast('Recording not uploaded: ' + (j?.message || 'error'));
+      } catch (e) { console.warn('recording upload failed', e); }
+    };
+    _gqRecorder.start();
+    btn.innerHTML = '<i class="bi bi-stop-circle"></i>';
+    btn.title = 'Stop recording';
+  } catch (e) { alert('Recording cancelled or unsupported.'); }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    const code = getGqRoomCode();
+    if (!code || code === '——') return;
+    const u = JSON.parse(localStorage.getItem('aisu_user') || '{}');
+    if (['super_admin','org_member','evaluator'].includes(u.role)) return;
+    fetch(GQ_API + '/quiz/rooms/' + encodeURIComponent(code) + '/cheat-alert', {
+      method:'POST', headers: getGqHeaders(), body: JSON.stringify({ participant: u.name || 'Participant', reason: 'Switched tab / external app opened' })
+    }).catch(() => {});
+  }
+});
+</script>
+<script src="js/aisu-consent.js?v=20261227"></script>
+</body>
+</html>

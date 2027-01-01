@@ -1,0 +1,28 @@
+-- Testimonials managed via Admin Portal (Content & Publications)
+CREATE TABLE IF NOT EXISTS testimonials (
+    _id                VARCHAR(64)  PRIMARY KEY,
+    title              VARCHAR(255) NOT NULL DEFAULT '',
+    role_label         VARCHAR(255) NOT NULL DEFAULT '',
+    category           VARCHAR(32)  NOT NULL DEFAULT 'home',
+    content            TEXT         DEFAULT NULL,
+    rating             TINYINT      NOT NULL DEFAULT 5,
+    image              VARCHAR(255) DEFAULT '',
+    is_public          TINYINT(1)   NOT NULL DEFAULT 1,
+    publish_at         DATETIME     DEFAULT NULL,
+    unpublish_at       DATETIME     DEFAULT NULL,
+    submitted_by       VARCHAR(64)  DEFAULT NULL,
+    submitted_by_name  VARCHAR(255) DEFAULT '',
+    author_id          VARCHAR(64)  DEFAULT NULL,
+    author_name        VARCHAR(255) DEFAULT '',
+    author_designation VARCHAR(255) DEFAULT '',
+    author_display     VARCHAR(255) DEFAULT '',
+    status             VARCHAR(32)  NOT NULL DEFAULT 'pending',
+    approved_by        VARCHAR(64)  DEFAULT NULL,
+    approved_by_name   VARCHAR(255) DEFAULT '',
+    approved_at        DATETIME     DEFAULT NULL,
+    rejection_reason   TEXT         DEFAULT NULL,
+    posted_at          DATETIME     DEFAULT NULL,
+    created_at         DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_test_status (status),
+    KEY idx_test_cat (category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

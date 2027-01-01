@@ -1,0 +1,96 @@
+# ==============================================================
+# AISU Website - Apache .htaccess (cPanel / Shared Hosting)
+# HTTPS, API routing, clean extensionless URLs and security
+# ==============================================================
+
+RewriteEngine On
+RewriteBase /
+
+# Do not let MultiViews guess extensions (it conflicts with clean URLs)
+Options -MultiViews -Indexes
+
+# --- Block direct PHP file requests and backend source (API uses clean /api/ URLs) ---
+RewriteCond %{THE_REQUEST} \s/+[^\s?]*\.php[\s?] [NC]
+RewriteRule ^ - [F,L]
+RewriteCond %{REQUEST_URI} ^/backend-php/ [NC]
+RewriteCond %{REQUEST_URI} !^/backend-php/api [NC]
+RewriteCond %{REQUEST_URI} !^/backend-php/uploads/ [NC]
+RewriteRule ^ - [F,L]
+RewriteCond %{REQUEST_URI} (^|/)\.(git|env|svn|hg|DS_Store) [NC,OR]
+RewriteCond %{REQUEST_URI} \.(sql|bak|old|log|ini|md)$ [NC]
+RewriteRule ^ - [F,L]
+
+# --- Force HTTPS ---
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !=localhost
+RewriteCond %{HTTP_HOST} !=127.0.0.1
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# --- API Requests ---
+# Both /api/ and /backend-php/api/ paths
+RewriteCond %{REQUEST_URI} ^/api/ [OR]
+RewriteCond %{REQUEST_URI} ^/api$ [OR]
+RewriteCond %{REQUEST_URI} ^/backend-php/api/ [OR]
+RewriteCond %{REQUEST_URI} ^/backend-php/api$
+RewriteRule ^(.*)$ backend-php/index.php [QSA,L]
+
+# --- Remove .php extension from public URLs (keep query string) ---
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.php(?:[\s?]) [NC]
+RewriteRule ^(.+?)\.php$ /$1 [R=301,L,NE,QSA]
+
+# --- Remove .html extension from public URLs (keep query string) ---
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html(?:[\s?]) [NC]
+RewriteRule ^(.+?)\.html$ /$1 [R=301,L,NE,QSA]
+
+# --- Do not rewrite existing files or directories ---
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# --- Extensionless PHP URLs ---
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+?)/?$ $1.php [END,QSA]
+
+# --- Extensionless HTML URLs ---
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [END,QSA]
+
+# --- Security Headers ---
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(self), camera=(self), payment=(self)"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set Content-Security-Policy "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+    Header always unset X-Powered-By
+</IfModule>
+
+# --- Block Sensitive Files ---
+<FilesMatch "(^\.env|^env$|\.(env|sqlite|sql|md|log|bat|exe|cfg|ini|lock|bak|old)$)">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(composer\.(json|lock)|phpunit\.xml|package(-lock)?\.json)$">
+    Require all denied
+</FilesMatch>
+
+# --- Never execute uploaded files as code ---
+<IfModule mod_php.c>
+    <FilesMatch "\.(php|phtml|phar)$">
+        SetHandler none
+    </FilesMatch>
+</IfModule>
+
+# --- Disable Directory Listing ---
+Options -Indexes
+
+# --- PHP Handler (cPanel Generated - PHP 8.1) ---
+# Do not edit this section manually.
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php81” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php81 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit

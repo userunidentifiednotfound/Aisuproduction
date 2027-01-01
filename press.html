@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Press, News & Circulars | AISU — All India Students Union</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Official announcements, press releases, events, and news updates from AISU — All India Students Union.">
+    <link href="img/favicon.svg" rel="icon" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/aisu-custom.css?v=20261201" rel="stylesheet">
+    <style>
+        .press-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid #eef0f5;
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(.4, 0, .2, 1);
+            height: 100%;
+        }
+        .press-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            border-color: rgba(255,111,15,0.2);
+        }
+        .press-img {
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary-light), #ffe8d6);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .press-category-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--primary);
+            color: #fff;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .press-body { padding: 20px; }
+        .press-date {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .press-body h5 {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        .filter-btn {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            color: var(--dark);
+            padding: 7px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg aisu-navbar sticky-top">
+        <div class="container-fluid px-4 px-lg-5">
+            <a href="/" class="navbar-brand d-flex align-items-center gap-2">
+                <img src="imgnew/fiya-logo.webp" alt="FIYA Logo" style="height:32px;border-radius:6px;">
+                <img src="imgnew/aisulogo.jpg" alt="AISU Logo" style="height:34px;border-radius:6px;">
+                <div class="brand-text"><span class="orange">AISU</span><span class="white">4India</span></div>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarMain">
+                <i class="bi bi-list text-white fs-2"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <div class="navbar-nav ms-auto align-items-lg-center gap-1">
+                    <a href="/" class="nav-link-custom">Home</a>
+                    <a href="about" class="nav-link-custom">About Us</a>
+                    <a href="team" class="nav-link-custom">Our Team</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link-custom dropdown-toggle" data-bs-toggle="dropdown">Join Us</a>
+                        <div class="dropdown-menu">
+                            <a href="primary-membership" class="dropdown-item"><i class="bi bi-person-badge me-2"
+                                    style="color:var(--primary)"></i>Primary Membership</a>
+                            <a href="student-membership" class="dropdown-item"><i class="bi bi-mortarboard me-2"
+                                    style="color:var(--primary)"></i>Student Membership</a>
+                            <a href="affiliation" class="dropdown-item"><i class="bi bi-building me-2"
+                                    style="color:var(--primary)"></i>Organization Affiliation</a>
+                        </div>
+                    </div>
+                    <a href="competition" class="nav-link-custom">Competitions</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link-custom dropdown-toggle" data-bs-toggle="dropdown">Initiatives</a>
+                        <div class="dropdown-menu">
+                            <a href="internship" class="dropdown-item"><i class="bi bi-briefcase me-2"
+                                    style="color:var(--primary)"></i>Internship</a>
+                            <a href="innovations" class="dropdown-item"><i class="bi bi-lightbulb me-2"
+                                    style="color:var(--primary)"></i>Innovation Cell (ICell)</a>
+                            <a href="surveys" class="dropdown-item"><i class="bi bi-clipboard2-data me-2" style="color:var(--primary)"></i>Surveys</a>
+                        </div>
+                    </div>
+                    <a href="complaint" class="nav-link-custom">Complaints</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link-custom dropdown-toggle" data-bs-toggle="dropdown">More</a>
+                        <div class="dropdown-menu">
+                            <a href="press" class="dropdown-item"><i class="bi bi-newspaper me-2" style="color:var(--primary)"></i>Press, News &amp; Circulars</a>
+                            <a href="gallery" class="dropdown-item"><i class="bi bi-images me-2" style="color:var(--primary)"></i>Gallery &amp; Publication</a>
+                            <a href="cert-verify" class="dropdown-item"><i class="bi bi-patch-check me-2" style="color:var(--primary)"></i>Verify Certificate</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="contact" class="dropdown-item"><i class="bi bi-envelope me-2" style="color:var(--primary)"></i>Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex ms-3 gap-2 mt-3 mt-lg-0">
+                    <a href="login" class="btn-nav-login nav-link-custom"><i
+                            class="bi bi-person-circle me-1"></i>Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Hero -->
+    <div class="page-hero">
+        <div class="container text-center position-relative" style="z-index:1;">
+            <h1 class="display-5 fw-800 text-white mb-3" style="font-family:'Saira',sans-serif;">Press Releases &
+                <span style="color:var(--primary)">Updates</span>
+            </h1>
+            <p class="text-white-50 mb-3" style="max-width:580px; margin:0 auto;">Official announcements, event
+                information, press communications, and organizational news from AISU.</p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center mb-0" style="--bs-breadcrumb-divider:'›';">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item active">Press, News & Circulars</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <section class="py-4" style="background:var(--light); border-bottom:1px solid #eef0f5;">
+        <div class="container">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="filter-btn active" id="btn-all" onclick="filterPosts('all')">All</button>
+                        <button class="filter-btn" id="btn-announcement" onclick="filterPosts('announcement')">Announcements</button>
+                        <button class="filter-btn" id="btn-event" onclick="filterPosts('event')">Events & Webinars</button>
+                        <button class="filter-btn" id="btn-press" onclick="filterPosts('press')">Press Statements</button>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0" placeholder="Search updates..." id="searchInput" oninput="searchPosts()">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Channel Reader Layout (Main Story + Headlines & Circulars Sidebar) -->
+    <section class="py-4" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div id="news-main-viewer" class="p-4 bg-white rounded-4 shadow-sm border">
+                        <span class="badge mb-2" style="background:var(--primary);color:#fff;">Featured Update</span>
+                        <h3 class="fw-800 mb-2" style="font-family:'Saira',sans-serif;" id="nmv-title">AISU Press Releases, News &amp; Official Circulars</h3>
+                        <div class="small text-muted mb-3" id="nmv-meta">Select any story or circular from the headlines panel or cards below to read the full update here.</div>
+                        <div id="nmv-img-wrap" class="mb-3" style="display:none;"><img id="nmv-img" src="" alt="" class="img-fluid rounded-3" style="max-height:360px;width:100%;object-fit:cover;"></div>
+                        <div id="nmv-body" style="line-height:1.75;color:#334155;">Stay up to date with official AISU press statements, competition announcements, organizational circulars, and student news.</div>
+                        <!-- Share Bar -->
+                        <div id="nmv-share-bar" class="mt-4 pt-3 border-top d-none">
+                          <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="small fw-600 text-muted me-1"><i class="bi bi-share me-1"></i>Share:</span>
+                            <button onclick="shareWhatsApp()" class="btn btn-sm d-flex align-items-center gap-1" style="background:#25D366;color:#fff;border:none;border-radius:8px;font-size:.78rem;padding:5px 12px;"><i class="bi bi-whatsapp"></i> WhatsApp</button>
+                            <button onclick="shareTwitter()" class="btn btn-sm d-flex align-items-center gap-1" style="background:#1DA1F2;color:#fff;border:none;border-radius:8px;font-size:.78rem;padding:5px 12px;"><i class="bi bi-twitter-x"></i> Twitter</button>
+                            <button onclick="copyLink()" id="nmv-copy-btn" class="btn btn-sm d-flex align-items-center gap-1" style="background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;border-radius:8px;font-size:.78rem;padding:5px 12px;"><i class="bi bi-link-45deg"></i> Copy Link</button>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="p-3 bg-white rounded-4 shadow-sm border h-100">
+                        <h6 class="fw-700 mb-3 pb-2 border-bottom"><i class="bi bi-broadcast me-2" style="color:var(--primary);"></i>Latest Headlines &amp; Circulars</h6>
+                        <div id="news-sidebar-links" class="d-flex flex-column gap-2" style="max-height:420px;overflow-y:auto;">
+                            <div class="small text-muted">Loading latest updates...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Posts Grid -->
+    <section class="py-5 py-lg-6">
+        <div class="container">
+            <div class="row g-4" id="pressGrid">
+                <div class="col-12 text-center py-5" id="press-loading">
+                    <div class="spinner-border" style="color:var(--primary);" role="status"></div>
+                    <p class="text-muted mt-2 small">Loading official updates…</p>
+                </div>
+            </div>
+
+            <!-- Unified empty / no-results message -->
+            <div id="noResults" class="text-center py-5" style="display:none;">
+                <div style="font-size:3.5rem; margin-bottom:14px; color:var(--primary); opacity:.6;"><i class="bi bi-newspaper" aria-hidden="true"></i></div>
+                <h5 class="text-muted mb-1" id="noResultsTitle">No updates found matching your search.</h5>
+                <p class="text-muted small mb-0" id="noResultsSub" style="display:none;"></p>
+                <button class="filter-btn active mt-3" id="noResultsBtn" onclick="resetPressFilters()">Show All Updates</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Subscribe Section -->
+    <section class="py-5" style="background:var(--light);">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6 text-center reveal">
+                    <div class="section-badge">Stay Updated</div>
+                    <h2 class="section-title">Never Miss an <span class="accent">Update</span></h2>
+                    <div class="section-divider mx-auto"></div>
+                    <p class="text-muted mt-3 mb-4">Subscribe to receive organizational announcements, new competition launches, events, and important news directly in your inbox.</p>
+                    <div class="p-4 rounded-4 bg-white shadow-sm">
+                        <form class="d-flex gap-2 newsletter-form" id="subscribeForm">
+                            <input type="email" class="form-control" placeholder="Enter your email address" required>
+                            <button type="submit" class="btn-primary-custom" style="white-space:nowrap; padding:10px 20px;">Subscribe</button>
+                        </form>
+                        <p class="small text-muted mt-2 mb-0">We respect your privacy. Unsubscribe at any time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="aisu-footer">
+        <div class="container py-4">
+            <div class="row g-5">
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-brand mb-3"><span class="orange">AISU</span><span class="white">4India</span></div>
+                    <p style="font-size:0.9rem; line-height:1.7;">An initiative of Federation of Indian Youth
+                        Association, registered under the Indian Trust Act, 1882.</p>
+                    <div class="footer-social mt-3">
+                        <a href="https://twitter.com/Official_AISU" target="_blank"><i class="fab fa-twitter"></i></a>
+                        <a href="https://instagram.com/aisu4india" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.facebook.com/profile.php?id=100092878216816" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://youtube.com/@official_AISU" target="_blank"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.linkedin.com/company/officialaisu/" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Quick Links</h5>
+                    <a href="/" class="footer-link">Home</a>
+                    <a href="about" class="footer-link">About Us</a>
+                    <a href="team" class="footer-link">Our Team</a>
+                    <a href="competition" class="footer-link">Competitions</a>
+                    <a href="complaint" class="footer-link">Complaints</a>
+                    <a href="contact" class="footer-link">Contact Us</a>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Initiatives</h5>
+                    <a href="primary-membership" class="footer-link">Primary Member</a>
+                    <a href="student-membership" class="footer-link">Student Member</a>
+                    <a href="internship" class="footer-link">Internship</a>
+                    <a href="innovations" class="footer-link">Innovation Cell</a>
+                    <a href="surveys" class="footer-link">Surveys</a>
+                    <a href="affiliation" class="footer-link">Affiliation</a>
+                    <a href="login" class="footer-link">Login</a>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Resources</h5>
+                    <a href="press" class="footer-link">Press, News & Circulars</a>
+                    <a href="gallery" class="footer-link">Gallery & Publication</a>
+                    <a href="cert-verify" class="footer-link">Verify Certificate</a>
+                    <a href="privacy-policy" class="footer-link">Privacy Policy</a>
+                    <a href="refund-policy" class="footer-link">Refund Policy</a>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5>Contact</h5>
+                    <p class="small mb-2"><i class="bi bi-geo-alt-fill me-2" style="color:var(--primary)"></i>Dubwaliya
+                        Yadavchapra, Chanpatia, West Champaran, Bihar — 845450</p>
+                    <p class="small mb-2"><i class="bi bi-telephone-fill me-2" style="color:var(--primary)"></i>+91 80748 53717</p>
+                    <p class="small mb-2"><i class="bi bi-envelope-fill me-2" style="color:var(--primary)"></i>aisu4india@gmail.com</p>
+                    <p class="small"><i class="bi bi-envelope-fill me-2" style="color:var(--primary)"></i>vicepresident.aisu@gmail.com</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6 text-center text-md-start">&copy; 2026 <a href="/"
+                            style="color:var(--primary); text-decoration:none;">FIYA</a>. All Rights Reserved.
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">All India Students Union &ndash; Arise &bull; Awake &bull; Empower
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <a href="#" class="scroll-top" id="scrollTop"><i class="bi bi-arrow-up"></i></a>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/aisu-main.js"></script>
+    <script>
+        let _activePressCategory = 'all';
+        function showPressEmptyState(mode) {
+            const box = document.getElementById('noResults');
+            const title = document.getElementById('noResultsTitle');
+            const sub = document.getElementById('noResultsSub');
+            const btn = document.getElementById('noResultsBtn');
+            if (!box) return;
+            if (mode === 'none') {
+                box.style.display = 'none';
+                return;
+            }
+            if (mode === 'empty_db') {
+                title.textContent = 'No press releases, news, or circulars published yet';
+                sub.textContent = 'Publish updates from the Admin Portal to display them here.';
+                sub.style.display = '';
+                btn.style.display = 'none';
+            } else {
+                title.textContent = 'No updates found matching your search.';
+                sub.style.display = 'none';
+                btn.style.display = '';
+            }
+            box.style.display = 'block';
+        }
+        function applyPressFilters() {
+            const items = document.querySelectorAll('.press-item');
+            const totalLoaded = items.length;
+            if (totalLoaded === 0) {
+                showPressEmptyState(window._pressLoaded === false ? 'none' : 'empty_db');
+                return;
+            }
+            const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            let visible = 0;
+            items.forEach(item => {
+                const catOk = (_activePressCategory === 'all' || item.dataset.category === _activePressCategory);
+                const qOk = (!q || item.innerText.toLowerCase().includes(q));
+                if (catOk && qOk) { item.style.display = ''; visible++; }
+                else { item.style.display = 'none'; }
+            });
+            showPressEmptyState(visible === 0 ? 'no_match' : 'none');
+        }
+        function resetPressFilters() {
+            const s = document.getElementById('searchInput');
+            if (s) s.value = '';
+            filterPosts('all');
+        }
+        function filterPosts(category) {
+            _activePressCategory = category || 'all';
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('btn-' + _activePressCategory) || document.getElementById('btn-all');
+            if (activeBtn) activeBtn.classList.add('active');
+            applyPressFilters();
+            // Reset reader header when switching category filter
+            const tEl = document.getElementById('nmv-title');
+            const mEl = document.getElementById('nmv-meta');
+            const bEl = document.getElementById('nmv-body');
+            const iEl = document.getElementById('nmv-img-wrap');
+            if (tEl) tEl.textContent = 'Select a Story or Circular';
+            if (mEl) mEl.textContent = 'Select any story or circular from the headlines panel or cards below to read the full update here.';
+            if (bEl) bEl.innerHTML = '';
+            if (iEl) iEl.style.display = 'none';
+        }
+        function searchPosts() {
+            applyPressFilters();
+        }
+
+        function openNewsReader(title, meta, bodyHtml, imgSrc) {
+            document.getElementById('nmv-title').textContent = title || 'Official Update';
+            document.getElementById('nmv-meta').textContent = meta || '';
+            document.getElementById('nmv-body').innerHTML = bodyHtml || '';
+            const iw = document.getElementById('nmv-img-wrap');
+            const im = document.getElementById('nmv-img');
+            if (imgSrc) { im.src = imgSrc; iw.style.display = ''; } else { iw.style.display = 'none'; }
+            // Show share bar
+            const shareBar = document.getElementById('nmv-share-bar');
+            if (shareBar) { shareBar.classList.remove('d-none'); }
+            // Store current story title for sharing
+            window._currentShareTitle = title || 'AISU Update';
+            window._currentShareUrl = window.location.href.split('?')[0];
+            document.getElementById('news-main-viewer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Share individual card (quick share)
+        function shareStory(idx) {
+            const s = (window._pressStories || [])[idx];
+            const title = s ? (s.title || 'AISU Update') : 'AISU Update';
+            const url = window.location.href.split('?')[0] + '?story=' + idx;
+            if (navigator.share) {
+                navigator.share({ title, url }).catch(() => {});
+            } else {
+                const text = encodeURIComponent(title + '\n' + url);
+                window.open('https://wa.me/?text=' + text, '_blank', 'noopener');
+            }
+        }
+
+        // Share functions
+        function shareWhatsApp() {
+            const t = encodeURIComponent((window._currentShareTitle||'') + '\n' + (window._currentShareUrl||window.location.href));
+            window.open('https://wa.me/?text=' + t, '_blank', 'noopener');
+        }
+        function shareTwitter() {
+            const t = encodeURIComponent(window._currentShareTitle||'AISU Update');
+            const u = encodeURIComponent(window._currentShareUrl||window.location.href);
+            window.open('https://twitter.com/intent/tweet?text=' + t + '&url=' + u + '&via=Official_AISU', '_blank', 'noopener');
+        }
+        function copyLink() {
+            const url = window._currentShareUrl || window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                const btn = document.getElementById('nmv-copy-btn');
+                if (btn) { btn.innerHTML = '<i class="bi bi-check2"></i> Copied!'; btn.style.background='#d1fae5'; btn.style.color='#166534'; setTimeout(()=>{ btn.innerHTML='<i class="bi bi-link-45deg"></i> Copy Link'; btn.style.background='#f1f5f9'; btn.style.color='#334155'; }, 2000); }
+            }).catch(() => {
+                prompt('Copy this link:', url);
+            });
+        }
+
+        // Convert modal "Read Statement" / "View Winners" buttons on static cards into inline News-Channel reader
+        document.querySelectorAll('#pressGrid .press-item').forEach(card => {
+            const btn = card.querySelector('a[data-bs-toggle="modal"]');
+            if (btn) {
+                const targetSel = btn.getAttribute('data-bs-target');
+                if (targetSel) btn.setAttribute('data-full-target', targetSel);
+                btn.removeAttribute('data-bs-toggle');
+                btn.removeAttribute('data-bs-target');
+                btn.addEventListener('click', e => {
+                    e.preventDefault();
+                    const modalBody = targetSel ? document.querySelector(targetSel + ' .modal-body') : null;
+                    const title = card.querySelector('h5')?.textContent || 'Press Statement';
+                    const kind = card.querySelector('.press-category-tag')?.textContent || '';
+                    const dt = card.querySelector('.press-date')?.textContent?.trim() || '';
+                    const meta = [kind, dt].filter(Boolean).join(' · ');
+                    const img = card.querySelector('.press-img img')?.getAttribute('src') || '';
+                    openNewsReader(title, meta, modalBody ? modalBody.innerHTML : (card.querySelector('p')?.innerHTML || ''), img);
+                });
+            }
+        });
+
+        function mapPressCategory(item, defaultSource) {
+            const rawType = String(item.type || item._kind || '').toLowerCase();
+            if (rawType.includes('comp') || rawType.includes('event') || rawType.includes('webinar')) return 'event';
+            if (rawType.includes('achiev') || rawType.includes('award') || rawType.includes('press') || rawType.includes('news') || rawType.includes('statement')) {
+                return defaultSource === 'announcement' && !rawType.includes('press') && !rawType.includes('achiev') ? 'announcement' : 'press';
+            }
+            if (defaultSource === 'announcement' || rawType.includes('announc') || rawType.includes('circular') || rawType.includes('notice')) return 'announcement';
+            return 'press';
+        }
+
+        (async function loadLivePress() {
+            window._pressLoaded = false;
+            const API = '/backend-php/api';
+            const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            const imgUrl = f => f ? (String(f).startsWith('http') ? f : ('/backend-php/uploads/gallery/' + encodeURIComponent(f))) : '';
+            const sidebar = document.getElementById('news-sidebar-links');
+            const grid = document.getElementById('pressGrid');
+            try {
+                const [prRes, nwRes, anRes] = await Promise.all([
+                    fetch(API + '/admin/public/press').then(r=>r.json()).catch(()=>({data:[]})),
+                    fetch(API + '/admin/public/news').then(r=>r.json()).catch(()=>({data:[]})),
+                    fetch(API + '/admin/public/announcements').then(r=>r.json()).catch(()=>({data:[]}))
+                ]);
+                const allItems = [
+                    ...(prRes.data||[]).map(x => ({...x, _kind: x.type || 'Press Release', _dt: x.posted_at, _cat: mapPressCategory(x, 'press')})),
+                    ...(nwRes.data||[]).map(x => ({...x, _kind: x.type || 'News', _dt: x.published_at, _cat: mapPressCategory(x, 'news')})),
+                    ...(anRes.data||[]).map(x => ({...x, _kind: x.type || 'Circular / Announcement', _dt: x.posted_at, _cat: mapPressCategory(x, 'announcement')}))
+                ];
+                allItems.sort((a, b) => String(b._dt || '').localeCompare(String(a._dt || '')));
+                window._pressStories = allItems;
+                window._pressLoaded = true;
+                window.openPressStory = function(idx) {
+                    const s = (window._pressStories || [])[idx];
+                    if (!s) return;
+                    const _vType = (String(s.type || '') === 'Publication') ? 'publication' : 'press';
+                    const _vId = String(s._id || s.title || '');
+                    if (window.aisuTrackView && _vId) window.aisuTrackView(_vType, _vId);
+                    const dt = s._dt ? (isNaN(Date.parse(s._dt)) ? s._dt : new Date(s._dt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})) : 'Recent';
+                    const meta = [s._kind || '', dt, s.author_display ? ('Published by ' + s.author_display) : ''].filter(Boolean).join(' · ');
+                    const img = s.img || imgUrl(s.image);
+                    let bodyHtml = s.content || s.summary || '';
+                    if (s.pdf_file) {
+                        bodyHtml += `<div class="mt-3"><a href="/backend-php/uploads/press/${encodeURIComponent(s.pdf_file)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-pdf me-1"></i>View Official PDF Circular</a></div>`;
+                    }
+                    if (s.link) {
+                        bodyHtml += `<div class="mt-3"><a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-arrow-up me-1"></i>Open Attached Link / PDF</a></div>`;
+                    }
+                    openNewsReader(s.title, meta, bodyHtml, img);
+                };
+                if (sidebar) {
+                    sidebar.innerHTML = allItems.map((it, idx) => {
+                        const dt = it._dt ? (isNaN(Date.parse(it._dt)) ? it._dt : new Date(it._dt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})) : 'Recent';
+                        return `<a href="#" onclick="event.preventDefault();openPressStory(${idx});" class="p-2 rounded border text-decoration-none text-dark d-block" style="transition:.15s;" onmouseover="this.style.background='#fff7ed'" onmouseout="this.style.background='#fff'">
+                            <div class="d-flex justify-content-between small mb-1"><span class="badge bg-light text-dark">${esc(it._kind)}</span><span class="text-muted">${esc(dt)}</span></div>
+                            <div class="fw-600 small">${esc(it.title)}</div>
+                        </a>`;
+                    }).join('') || '<div class="small text-muted">No updates published yet.</div>';
+                }
+                if (grid) {
+                    if (!allItems.length) {
+                        grid.innerHTML = '';
+                        showPressEmptyState('empty_db');
+                    } else {
+                        grid.innerHTML = allItems.map((p, idx) => {
+                            const dt = p._dt ? new Date(p._dt).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : 'Recent';
+                            const cover = imgUrl(p.image);
+                            return `<div class="col-lg-4 col-md-6 press-item" data-category="${esc(p._cat || 'press')}">
+                                <div class="press-card">
+                                    <div class="press-img" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2);display:flex;align-items:center;justify-content:center;">
+                                        ${cover ? `<img src="${esc(cover)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">` : `<i class="bi bi-newspaper" style="font-size:3rem;color:var(--primary);"></i>`}
+                                        <span class="press-category-tag">${esc(p._kind)}</span>
+                                    </div>
+                                    <div class="press-body">
+                                        <div class="press-date"><i class="bi bi-calendar3"></i> ${esc(dt)}</div>
+                                        <h5>${esc(p.title)}</h5>
+                                        <p class="small text-muted mb-2" style="line-height:1.6;">${esc(String(p.content || p.summary || '').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().substring(0, 160))}...</p>
+                                        ${p.author_display ? `<div class="small text-muted mb-2" style="font-size:.75rem;"><i class="bi bi-person-check me-1"></i>Published by ${esc(p.author_display)}</div>` : ''}
+                                        <div class="d-flex align-items-center gap-2 mt-2">
+                                         <a href="#" onclick="event.preventDefault();openPressStory(${idx});" class="btn-primary-custom" style="font-size:0.82rem; padding:8px 14px;">Read Full <i class="bi bi-arrow-right"></i></a>
+                                         <button onclick="event.stopPropagation();shareStory(${idx});" title="Share" style="background:none;border:1px solid #e2e8f0;border-radius:8px;padding:6px 11px;cursor:pointer;color:#64748b;font-size:.85rem;transition:.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='none'"><i class="bi bi-share"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`;
+                        }).join('');
+                        applyPressFilters();
+                    }
+                }
+            } catch (e) {
+                window._pressLoaded = false;
+                if (sidebar) sidebar.innerHTML = '<div class="small text-muted">Unable to load updates right now.</div>';
+                if (grid) grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">Unable to load updates right now.</div>';
+                showPressEmptyState('none');
+            }
+        })();
+    </script>
+<script src="js/aisu-ai-widget.js"></script>
+<script src="js/aisu-consent.js?v=20261227"></script>
+</body>
+
+</html>

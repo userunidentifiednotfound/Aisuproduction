@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Login | AISU – All India Students Union</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Login to your AISU account – separate Admin and User login sections for administrators, primary members, student members, evaluators and general users.">
+    <link href="img/favicon.svg" rel="icon" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/aisu-custom.css?v=20261219" rel="stylesheet">
+    <style>
+        .login-page-bg {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--dark) 0%, #1a2d42 50%, #0a2040 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 96px 20px 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-page-bg::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255, 111, 15, 0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: bgOrb1 8s ease-in-out infinite;
+        }
+
+        .login-page-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 51, 102, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: bgOrb2 10s ease-in-out infinite;
+        }
+
+        @keyframes bgOrb1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(-30px, 20px) scale(1.1);
+            }
+        }
+
+        @keyframes bgOrb2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(20px, -30px) scale(1.08);
+            }
+        }
+
+        @keyframes fadeInAnim {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-wrap {
+            width: 100%;
+            max-width: 460px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-page-bg { overflow-x: hidden; }
+        body { overflow-x: hidden; }
+
+        .login-card {
+            background: #ffffff;
+            background-image: radial-gradient(circle at 100% 0%, rgba(255, 111, 15, 0.08) 0%, transparent 45%);
+            border-radius: 22px;
+            padding: 36px 34px 30px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
+            width: 100%;
+            animation: fadeInAnim 0.35s ease;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 28px 20px 24px;
+                border-radius: 18px;
+            }
+        }
+
+        .login-brand {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .login-brand-wordmark {
+            font-family: 'Saira', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.3px;
+        }
+
+        .login-brand-wordmark .orange { color: var(--primary); }
+        .login-brand-wordmark .dark { color: var(--dark); }
+
+        .login-brand-sub {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .login-card-title {
+            font-family: 'Saira', sans-serif;
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        /* Segmented 2-option toggle matching reference screenshot */
+        .auth-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: #f3f5f8;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 14px;
+        }
+
+        .auth-toggle-btn {
+            border: 0;
+            background: transparent;
+            color: #4b5563;
+            font-weight: 600;
+            font-size: 0.88rem;
+            padding: 10px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .auth-toggle-btn:hover {
+            color: var(--dark);
+        }
+
+        .auth-toggle-btn.active {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(255, 111, 15, 0.28);
+        }
+
+        .auth-info-box {
+            background: #f3f5f8;
+            border-left: 3px solid var(--primary);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 0.78rem;
+            color: #475569;
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .login-card .form-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .login-card .input-group-text {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #64748b;
+            min-height: 44px;
+        }
+
+        .login-card .form-control {
+            border-color: #e2e8f0;
+            min-height: 44px;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .login-card .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.16rem rgba(255, 111, 15, 0.14);
+        }
+
+        .captcha-box img {
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f1f5f9;
+        }
+
+        .auth-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.84rem;
+            color: #991b1b;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .admin-note {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 12px;
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+            line-height: 1.45;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 9px 12px;
+        }
+
+        /* Modal */
+        .aisu-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .aisu-modal-overlay.show { display: flex; }
+
+        .aisu-modal-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 36px 32px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+            color: var(--dark);
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-30px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .aisu-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .aisu-modal-close:hover { color: var(--dark); }
+    </style>
+</head>
+
+<body>
+
+    <!-- Small Navbar -->
+    <nav class="navbar navbar-expand-lg aisu-navbar" style="position:fixed; top:0; left:0; right:0; z-index:1000;">
+        <div class="container-fluid px-4 px-lg-5">
+            <a href="/" class="navbar-brand d-flex align-items-center gap-2">
+                <img src="imgnew/fiya-logo.webp" alt="FIYA Logo" style="height:32px;border-radius:6px;">
+                <img src="imgnew/aisulogo.jpg" alt="AISU Logo" style="height:34px;border-radius:6px;">
+                <div class="brand-text"><span class="orange">AISU</span><span class="white">4India</span></div>
+            </a>
+            <div class="ms-auto">
+                <a href="/" class="nav-link-custom">← Back to Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="login-page-bg">
+        <div class="auth-wrap">
+            <div class="login-card">
+                <div class="login-brand">
+                    <div class="login-brand-wordmark"><span class="orange">AISU</span><span class="dark">4India</span></div>
+                    <div class="login-brand-sub">All India Students Union &ndash; A Division of FIYA</div>
+                </div>
+                <h1 class="login-card-title">Sign in to your account</h1>
+                <div id="event-login-banner" class="alert alert-warning small py-2 px-3 mb-3" style="display:none;border-radius:10px;">
+                    <i class="bi bi-calendar-event me-1"></i><strong>Login is required to register for this event.</strong> After signing in or creating an account, you will be redirected directly to the event registration form.
+                </div>
+
+                <!-- Two-option segmented toggle ONLY (User | Admin) -->
+                <div class="auth-toggle" role="tablist" aria-label="Select account type">
+                    <button type="button" class="auth-toggle-btn active" id="tab-btn-user" role="tab" aria-selected="true" aria-controls="user-login-section" onclick="switchAuthSection('user')">User</button>
+                    <button type="button" class="auth-toggle-btn" id="tab-btn-admin" role="tab" aria-selected="false" aria-controls="admin-login-section" onclick="switchAuthSection('admin')">Admin</button>
+                </div>
+
+                <!-- ══════════════ USER LOGIN SECTION ══════════════ -->
+                <section id="user-login-section" role="tabpanel" aria-labelledby="tab-btn-user">
+                    <div class="auth-info-box">
+                        <i class="bi bi-person-circle me-1"></i><strong>User:</strong> For student members, primary membership applicants, external evaluators, competition participants, internship applicants, and general users. Register first to create your account.
+                    </div>
+
+                    <div class="auth-error" id="user-login-error" role="alert"></div>
+
+                    <form id="user-login-form" autocomplete="on" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="user-username">Email / Mobile Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="border-right:none;"><i class="bi bi-person-fill"></i></span>
+                                <input type="text" class="form-control" id="user-username" placeholder="Enter your email, mobile or Unique ID"
+                                    style="border-left:none;" required autocomplete="username" oninput="validateIdentifierField(this)">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="user-password">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="border-right:none;"><i class="bi bi-lock-fill"></i></span>
+                                <input type="password" class="form-control" id="user-password" placeholder="Enter your password"
+                                    style="border-left:none;" required autocomplete="current-password">
+                                <button class="btn" type="button" style="border:1px solid #e2e8f0; border-left:none; background:#f8fafc;"
+                                    onclick="togglePwd('user-password','user-pwd-icon')" aria-label="Show or hide password">
+                                    <i class="bi bi-eye-fill text-muted" id="user-pwd-icon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3 captcha-box">
+                            <label class="form-label" for="user-captcha">Security Captcha *</label>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <img id="user-captcha-img" alt="Security CAPTCHA challenge" hidden>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadCaptcha('user')" title="Refresh CAPTCHA" aria-label="Refresh CAPTCHA"><i class="bi bi-arrow-clockwise"></i></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="playCaptchaAudio('user')" title="Listen to Captcha" aria-label="Listen to CAPTCHA"><i class="bi bi-volume-up-fill"></i></button>
+                            </div>
+                            <div id="user-captcha-status" class="small text-muted mb-2" role="status" aria-live="polite">Loading security challenge…</div>
+                            <input type="text" class="form-control" id="user-captcha" placeholder="Enter the captcha text shown above" autocomplete="off" required style="text-transform:uppercase;">
+                            <input type="hidden" id="user-captcha-token">
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" id="user-remember">
+                                <label class="form-check-label small text-muted" for="user-remember">Remember me</label>
+                            </div>
+                            <a href="#" onclick="openForgotModal(); return false;" style="font-size:0.82rem; color:var(--primary); font-weight:600; text-decoration:none;">Forgot Password?</a>
+                        </div>
+                        <button type="submit" class="btn-primary-custom w-100 justify-content-center py-3 mb-2">
+                            <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        </button>
+                        <div class="text-center mb-2">
+                            <a href="#" onclick="openTryAnotherWay(); return false;" style="font-size:0.82rem; color:var(--primary); font-weight:600; text-decoration:none;"><i class="bi bi-shield-lock me-1"></i>Try another way</a>
+                        </div>
+                    </form>
+
+                    <!-- Try another way (OTP login options) -->
+                    <div id="try-another-box" style="display:none;" class="p-3 mb-3 rounded-3 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="small"><i class="bi bi-shield-lock me-1"></i>Try another way</strong>
+                            <a href="#" onclick="closeTryAnotherWay(); return false;" class="small text-muted">Back to Password</a>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary text-start" onclick="selectLoginOtpMethod('mobile')"><i class="bi bi-phone me-2"></i>Login with Mobile OTP</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary text-start" onclick="selectLoginOtpMethod('email')"><i class="bi bi-envelope me-2"></i>Login with Email OTP</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary text-start" id="wa-otp-option-btn" onclick="selectLoginOtpMethod('whatsapp')"><i class="bi bi-whatsapp me-2"></i>Login with WhatsApp OTP</button>
+                            <div id="wa-otp-note" class="small text-muted" style="display:none;"></div>
+                        </div>
+                        <div id="otp-method-form" style="display:none;" class="mt-3 pt-3 border-top">
+                            <div id="otp-method-title" class="small fw-700 mb-2"></div>
+                            <div class="input-group input-group-sm mb-2">
+                                <input type="text" class="form-control" id="otp-login-identifier" placeholder="" autocomplete="username">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="sendLoginOtp()">Send OTP</button>
+                            </div>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="otp-login-code" placeholder="Enter 6-digit OTP" maxlength="6" autocomplete="one-time-code">
+                                <button type="button" class="btn btn-sm" style="background:var(--primary);color:#fff;" onclick="verifyLoginOtp()">Verify &amp; Sign In</button>
+                            </div>
+                            <div id="otp-method-hint" class="small text-muted mt-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- General User Registration -->
+                    <div id="user-register-box" style="display:none;" class="p-3 mb-3 rounded-3 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="small"><i class="bi bi-person-plus me-1" style="color:var(--primary);"></i>Create Free User Account</strong>
+                            <a href="#" onclick="toggleUserRegister(false); return false;" class="small text-muted">Back to Sign In</a>
+                        </div>
+                        <div id="reg-error-msg" class="alert alert-danger py-2 small" style="display:none;"></div>
+                        <div class="mb-2"><input type="text" class="form-control form-control-sm" id="reg-name" placeholder="Full Name *"></div>
+                        <div class="mb-2"><input type="email" class="form-control form-control-sm" id="reg-email" placeholder="Email Address *"></div>
+                        <div class="mb-2">
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="reg-email-otp-input" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code">
+                                <button class="btn btn-outline-primary" type="button" id="reg-email-otp-btn" onclick="emailOtpSend('reg','register')">Send OTP</button>
+                                <button class="btn btn-primary" type="button" id="reg-email-otp-verify" onclick="emailOtpVerify('reg','register')">Verify</button>
+                            </div>
+                            <div id="reg-email-otp-status" class="small mt-1 text-muted">Verify your email with OTP before creating the account.</div>
+                            <input type="hidden" id="reg-email-verify-token">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><input type="tel" class="form-control form-control-sm" id="reg-mobile" placeholder="10-digit Mobile" maxlength="10"></div>
+                            <div class="col-6"><select class="form-select form-select-sm" id="reg-state"><option value="">Select State / UT</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Delhi</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jammu &amp; Kashmir</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman &amp; Nicobar Islands</option><option>Chandigarh</option><option>Dadra &amp; Nagar Haveli and Daman &amp; Diu</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option></select></div>
+                        </div>
+                        <div class="mb-2"><input type="password" class="form-control form-control-sm" id="reg-password" placeholder="Create Password (min 6 chars) *"></div>
+                        <button type="button" class="btn btn-sm w-100 fw-600" style="background:var(--primary);color:#fff;" onclick="handleUserRegister()">Create Free Account</button>
+                    </div>
+
+                    <div class="text-center pt-1" style="color:var(--text-muted); font-size:0.82rem;">
+                        New General User? <a href="#" onclick="toggleUserRegister(true); return false;" style="color:var(--primary); font-weight:700; text-decoration:none;">Register Free Account</a>
+                        <div class="mt-1">Or apply for <a href="student-membership" style="color:var(--primary); font-weight:600; text-decoration:none;">Student</a> / <a href="primary-membership" style="color:var(--primary); font-weight:600; text-decoration:none;">Primary Membership</a></div>
+                    </div>
+                </section>
+
+                <!-- ══════════════ ADMIN LOGIN SECTION ══════════════ -->
+                <section id="admin-login-section" role="tabpanel" aria-labelledby="tab-btn-admin" style="display:none;">
+                    <div class="auth-info-box">
+                        <i class="bi bi-shield-lock-fill me-1"></i><strong>Admin:</strong> For Super Admins (Founder, National President, Vice-President, General Secretary) and authorized organization members at all levels.
+                    </div>
+
+                    <div class="auth-error" id="admin-login-error" role="alert"></div>
+
+                    <form id="admin-login-form" autocomplete="on" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="admin-username">Admin Email / Member ID</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="border-right:none;"><i class="bi bi-shield-lock-fill"></i></span>
+                                <input type="text" class="form-control" id="admin-username" placeholder="Enter your admin email or Member ID"
+                                    style="border-left:none;" required autocomplete="username" oninput="validateIdentifierField(this)">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="admin-password">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="border-right:none;"><i class="bi bi-lock-fill"></i></span>
+                                <input type="password" class="form-control" id="admin-password" placeholder="Enter your password"
+                                    style="border-left:none;" required autocomplete="current-password">
+                                <button class="btn" type="button" style="border:1px solid #e2e8f0; border-left:none; background:#f8fafc;"
+                                    onclick="togglePwd('admin-password','admin-pwd-icon')" aria-label="Show or hide password">
+                                    <i class="bi bi-eye-fill text-muted" id="admin-pwd-icon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3 captcha-box">
+                            <label class="form-label" for="admin-captcha">Security Captcha *</label>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <img id="admin-captcha-img" alt="Security CAPTCHA challenge" hidden>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadCaptcha('admin')" title="Refresh CAPTCHA" aria-label="Refresh CAPTCHA"><i class="bi bi-arrow-clockwise"></i></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="playCaptchaAudio('admin')" title="Listen to Captcha" aria-label="Listen to CAPTCHA"><i class="bi bi-volume-up-fill"></i></button>
+                            </div>
+                            <div id="admin-captcha-status" class="small text-muted mb-2" role="status" aria-live="polite">Loading security challenge…</div>
+                            <input type="text" class="form-control" id="admin-captcha" placeholder="Enter the captcha text shown above" autocomplete="off" required style="text-transform:uppercase;">
+                            <input type="hidden" id="admin-captcha-token">
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" id="admin-remember">
+                                <label class="form-check-label small text-muted" for="admin-remember">Remember me</label>
+                            </div>
+                            <a href="#" onclick="openForgotModal(); return false;" style="font-size:0.82rem; color:var(--primary); font-weight:600; text-decoration:none;">Forgot Password?</a>
+                        </div>
+                        <button type="submit" class="btn-primary-custom w-100 justify-content-center py-3 mb-2">
+                            <i class="bi bi-shield-lock-fill"></i> Sign In as Admin
+                        </button>
+                        <div class="admin-note">
+                            <i class="bi bi-info-circle mt-1"></i>
+                            <span>Administrator access is role-restricted, logged, and monitored. Members, students, evaluators, and general users should use the <strong>User</strong> option.</span>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================= -->
+    <!-- Forgot Password OTP Modal -->
+    <!-- ============================================= -->
+    <div class="aisu-modal-overlay" id="forgot-modal">
+        <div class="aisu-modal-box" style="max-width:440px;">
+            <button class="aisu-modal-close" onclick="closeForgotModal()" title="Close">&times;</button>
+
+            <!-- Step 1 -->
+            <div id="forgot-step1">
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="font-size:2.5rem; margin-bottom:10px;">🔐</div>
+                    <div style="font-family:'Saira',sans-serif; font-size:1.4rem; font-weight:800; color:var(--dark);">Forgot Password?</div>
+                    <div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">We'll send a One-Time Password (OTP) to verify your identity.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-600">Registered Email or Mobile Number</label>
+                    <input type="text" class="form-control" id="fp-identifier" placeholder="Enter your email or +91 mobile number">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-600 small">Send OTP via</label>
+                    <div style="display:flex; gap:12px;">
+                        <label class="fp-via-option" data-via="email" style="flex:1; cursor:pointer; border:2px solid var(--primary); border-radius:10px; padding:12px; text-align:center; background:#fff7f0; transition:all 0.2s;">
+                            <input type="radio" name="fp-via" value="email" checked style="display:none;">
+                            <i class="bi bi-envelope-fill" style="font-size:1.3rem; color:var(--primary);"></i>
+                            <div style="font-size:0.8rem; font-weight:600; color:var(--dark); margin-top:4px;">Email</div>
+                        </label>
+                        <label class="fp-via-option" data-via="sms" style="flex:1; cursor:pointer; border:2px solid #e2e8f0; border-radius:10px; padding:12px; text-align:center; background:var(--light); transition:all 0.2s;">
+                            <input type="radio" name="fp-via" value="sms" style="display:none;">
+                            <i class="bi bi-phone-fill" style="font-size:1.3rem; color:#6b7280;"></i>
+                            <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted); margin-top:4px;">SMS</div>
+                        </label>
+                    </div>
+                </div>
+                <div id="fp-via-note" class="mb-1" style="font-size:0.78rem; color:var(--text-muted);"><i class="bi bi-info-circle me-1"></i>OTP will be sent via <strong>Email</strong> to your registered address.</div>
+                <div id="fp-step1-error" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 14px; font-size:0.85rem; color:#991b1b; margin-bottom:12px;"></div>
+                <button type="button" class="btn-primary-custom w-100 justify-content-center py-3" onclick="fpSendOtp()">
+                    <i class="bi bi-send-fill"></i> Send OTP
+                </button>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="forgot-step2" style="display:none;">
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="font-size:2.5rem; margin-bottom:10px;">📨</div>
+                    <div style="font-family:'Saira',sans-serif; font-size:1.4rem; font-weight:800; color:var(--dark);">Verify OTP</div>
+                    <div id="fp-sent-to-msg" style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;"></div>
+                    <div id="fp-via-confirm" style="font-size:0.75rem; color:rgba(0,0,0,0.4); margin-top:2px;"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-600">Enter 6-digit OTP</label>
+                    <input type="text" class="form-control text-center" id="fp-otp" maxlength="6" placeholder="● ● ● ● ● ●" style="letter-spacing:10px; font-size:1.3rem; font-weight:700;">
+                </div>
+                <div id="fp-countdown" style="text-align:center; font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">OTP expires in <span id="fp-timer" style="color:var(--primary); font-weight:700;">02:00</span></div>
+                <div id="fp-step2-error" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 14px; font-size:0.85rem; color:#991b1b; margin-bottom:12px;"></div>
+                <button type="button" class="btn-primary-custom w-100 justify-content-center py-3 mb-2" onclick="fpVerifyOtp()">
+                    <i class="bi bi-check-circle-fill"></i> Verify OTP
+                </button>
+                <div style="text-align:center; font-size:0.82rem; color:var(--text-muted);">
+                    Didn't receive? <a href="#" onclick="fpResendOtp(); return false;" style="color:var(--primary); font-weight:600;">Resend OTP</a>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="forgot-step3" style="display:none;">
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="font-size:2.5rem; margin-bottom:10px;">🔑</div>
+                    <div style="font-family:'Saira',sans-serif; font-size:1.4rem; font-weight:800; color:var(--dark);">Set New Password</div>
+                    <div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">Create a strong new password for your account.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-600">New Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="fp-newpwd" placeholder="Minimum 6 characters">
+                        <button class="btn" type="button" style="border:1px solid #e2e8f0; border-left:none; background:var(--light);" onclick="togglePwd('fp-newpwd','fp-new-icon')"><i class="bi bi-eye-fill text-muted" id="fp-new-icon"></i></button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-600">Confirm New Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="fp-confpwd" placeholder="Repeat new password">
+                        <button class="btn" type="button" style="border:1px solid #e2e8f0; border-left:none; background:var(--light);" onclick="togglePwd('fp-confpwd','fp-conf-icon')"><i class="bi bi-eye-fill text-muted" id="fp-conf-icon"></i></button>
+                    </div>
+                </div>
+                <div id="fp-step3-error" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:10px 14px; font-size:0.85rem; color:#991b1b; margin-bottom:12px;"></div>
+                <button type="button" class="btn-primary-custom w-100 justify-content-center py-3" onclick="fpResetPassword()">
+                    <i class="bi bi-shield-lock-fill"></i> Reset Password
+                </button>
+            </div>
+
+            <!-- Step 4 -->
+            <div id="forgot-step4" style="display:none; text-align:center; padding:20px 0;">
+                <div style="font-size:3.5rem; margin-bottom:14px;">✅</div>
+                <h5 style="font-family:'Saira',sans-serif; color:var(--dark);">Password Reset Successful!</h5>
+                <p class="text-muted small">Your password has been updated. You can now sign in with your new password.</p>
+                <button class="btn-primary-custom mt-2" onclick="closeForgotModal()" style="display:inline-flex;"><i class="bi bi-box-arrow-in-right"></i> Back to Login</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/aisu-main.js?v=20261220"></script>
+    <script src="js/jurisdiction.js?v=20261221"></script>
+    <script src="js/email-otp.js?v=20261223"></script>
+    <script>
+        /* ============================================================
+           AISU Login — separate Admin & User sections (same backend)
+           ============================================================ */
+        function getAuthApiBase() {
+            const override = localStorage.getItem('aisu_api_base');
+            if (override) return override;
+            return '/backend-php/api';
+        }
+
+        function togglePwd(inputId, iconId) {
+            const inp = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!inp) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'bi bi-eye-slash-fill text-muted';
+            } else {
+                inp.type = 'password';
+                icon.className = 'bi bi-eye-fill text-muted';
+            }
+        }
+
+        function validateIdentifierField(input) {
+            const VALID = /^[a-zA-Z0-9@._+\-]*$/;
+            if (!VALID.test(input.value)) {
+                input.value = input.value.replace(/[^a-zA-Z0-9@._+\-]/g, '');
+                const warnId = 'identifier-inline-warn-' + input.id;
+                let w = document.getElementById(warnId);
+                if (!w) {
+                    w = document.createElement('div');
+                    w.id = warnId;
+                    w.style.cssText = 'color:#b45309;font-size:0.80rem;margin-top:4px;';
+                    w.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>Special characters are not allowed. Only letters, numbers, @, ., _, +, and - are accepted.';
+                    input.closest('.mb-3')?.appendChild(w);
+                    setTimeout(() => w.remove(), 3000);
+                }
+            }
+        }
+
+        /* ── Role-based redirect after successful authentication ── */
+        const ADMIN_ROLES = ['super_admin', 'org_member'];
+
+        function safeNextPath() {
+            const params = new URLSearchParams(window.location.search);
+            const next = params.get('next') || '';
+            if (next && next.startsWith('/') && !next.startsWith('//')) return next;
+            const refMap = {
+                icell: '/innovations',
+                innovations: '/innovations',
+                internship: '/internship',
+                affiliation: '/affiliation',
+                complaint: '/complaint',
+                'primary-membership': '/primary-membership',
+                'student-membership': '/student-membership',
+            };
+            const ref = (params.get('ref') || '').toLowerCase();
+            return refMap[ref] || '';
+        }
+
+        function redirectAfterLogin(user) {
+            const role = String(user?.role || 'user').toLowerCase();
+            const next = safeNextPath();
+            const publicFormPaths = ['/innovations', '/internship', '/affiliation', '/complaint', '/primary-membership', '/student-membership', '/competition'];
+            if (next && publicFormPaths.some(p => next === p || next.startsWith(p + '?'))) {
+                window.location.href = next;
+                return;
+            }
+            if (role === 'super_admin') { window.location.href = 'admin'; return; }
+            if (role === 'org_member') { window.location.href = 'org_members'; return; }
+            // Student, general user and external evaluator → personal dashboard
+            if (next && !next.includes('admin') && !next.includes('org_members')) {
+                window.location.href = next;
+                return;
+            }
+            window.location.href = 'my-account';
+        }
+
+        function showSectionError(section, msg) {
+            const el = document.getElementById(section + '-login-error');
+            if (!el) return;
+            el.innerHTML = '<i class="bi bi-exclamation-circle-fill me-1"></i> ' + String(msg)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            el.style.display = 'block';
+        }
+        function clearSectionError(section) {
+            const el = document.getElementById(section + '-login-error');
+            if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+        }
+
+        /* ── CAPTCHA per section ── */
+        const captchaRequest = { user: 0, admin: 0 };
+        const captchaTextCache = { user: '', admin: '' };
+
+        async function loadCaptcha(section) {
+            const reqId = ++captchaRequest[section];
+            const img = document.getElementById(section + '-captcha-img');
+            const token = document.getElementById(section + '-captcha-token');
+            const input = document.getElementById(section + '-captcha');
+            const status = document.getElementById(section + '-captcha-status');
+            if (token) token.value = '';
+            if (input) input.value = '';
+            if (img) { img.removeAttribute('src'); img.hidden = true; }
+            if (status) status.textContent = 'Loading security challenge…';
+            try {
+                const response = await fetch(`${getAuthApiBase()}/auth/captcha`, { cache: 'no-store' });
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.data?.captcha_svg || !result.data?.captcha_token) {
+                    throw new Error('Invalid CAPTCHA response');
+                }
+                if (reqId !== captchaRequest[section]) return;
+                img.src = result.data.captcha_svg;
+                img.hidden = false;
+                token.value = result.data.captcha_token;
+                captchaTextCache[section] = '';
+                if (status) status.textContent = '';
+            } catch (error) {
+                if (reqId !== captchaRequest[section]) return;
+                if (status) {
+                    status.classList.add('text-danger');
+                    status.textContent = 'CAPTCHA could not be loaded. Refresh it or check your connection.';
+                }
+            }
+        }
+
+        function playCaptchaAudio(section) {
+            const img = document.getElementById(section + '-captcha-img');
+            let txt = captchaTextCache[section] || '';
+            if (!txt && img && img.src.startsWith('data:image/svg+xml')) {
+                try {
+                    const svg = img.src.includes(';base64,') ? atob(img.src.split(',')[1]) : decodeURIComponent(img.src.split(',')[1] || '');
+                    txt = (svg.match(/>([^<>]+)<\/text>/gi) || []).map(s => s.replace(/[<>\/]|text/gi, '').trim()).join('').replace(/[^a-zA-Z0-9]/g, '');
+                } catch (e) {}
+            }
+            if (!txt) { loadCaptcha(section); return; }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(txt.split('').join(' '));
+                u.rate = 0.75;
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        /* ── Login submit (shared by both sections) ── */
+        async function handleSectionLogin(e, section) {
+            e.preventDefault();
+            clearSectionError(section);
+            const form = document.getElementById(section + '-login-form');
+            const username = (document.getElementById(section + '-username')?.value || '').trim();
+            const password = document.getElementById(section + '-password')?.value || '';
+            const captcha_code = (document.getElementById(section + '-captcha')?.value || '').trim();
+            const captcha_token = document.getElementById(section + '-captcha-token')?.value || '';
+
+            if (!username || !password) { showSectionError(section, 'Please enter your credentials.'); return; }
+            if (!captcha_code) { showSectionError(section, 'Please enter the security captcha text.'); return; }
+            if (!/^[a-zA-Z0-9@._+\-]{1,255}$/.test(username)) {
+                showSectionError(section, 'Only letters, numbers, @, ., _, + and - are allowed in the identifier.');
+                return;
+            }
+
+            const btn = form.querySelector('button[type="submit"]');
+            const origHTML = btn ? btn.innerHTML : '';
+            if (btn) { btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Signing in...'; btn.disabled = true; }
+
+            try {
+                const res = await fetch(`${getAuthApiBase()}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: username, password, role: 'auto', captcha_code, captcha_token })
+                });
+                const data = await res.json();
+                if (btn) { btn.innerHTML = origHTML; btn.disabled = false; }
+
+                if (!data.success) {
+                    showSectionError(section, data.message || 'Invalid credentials. Please check and try again.');
+                    loadCaptcha(section);
+                    return;
+                }
+
+                const role = String(data.data?.user?.role || 'user').toLowerCase();
+                const isAdminAccount = ADMIN_ROLES.includes(role);
+
+                /* Section rules are UX only — real authorization is always server-side. */
+                if (section === 'admin' && !isAdminAccount) {
+                    showSectionError('admin', 'This account does not have administrator access. Please use the User Login section.');
+                    loadCaptcha('admin');
+                    return;
+                }
+                if (section === 'user' && isAdminAccount) {
+                    showSectionError('user', 'Administrator accounts must sign in through the Admin Login section.');
+                    loadCaptcha('user');
+                    return;
+                }
+
+                localStorage.setItem('aisu_token', data.data.access_token);
+                if (data.data.refresh_token) localStorage.setItem('aisu_refresh', data.data.refresh_token);
+                localStorage.setItem('aisu_user', JSON.stringify(data.data.user));
+                redirectAfterLogin(data.data.user);
+            } catch (err) {
+                if (btn) { btn.innerHTML = origHTML; btn.disabled = false; }
+                showSectionError(section, 'Unable to connect to server. Please try again.');
+            }
+        }
+
+        document.getElementById('user-login-form')?.addEventListener('submit', e => handleSectionLogin(e, 'user'));
+        document.getElementById('admin-login-form')?.addEventListener('submit', e => handleSectionLogin(e, 'admin'));
+
+        /* ── Try another way: Mobile / Email / WhatsApp OTP login ── */
+        let otpLoginChannel = 'mobile';
+        let loginOtpOptions = { whatsapp_enabled: false };
+        function renderOtpMethod() {
+            const title = document.getElementById('otp-method-title');
+            const inp = document.getElementById('otp-login-identifier');
+            const hint = document.getElementById('otp-method-hint');
+            const code = document.getElementById('otp-login-code');
+            if (code) code.value = '';
+            if (otpLoginChannel === 'email') {
+                if (title) title.textContent = 'Login with Email OTP';
+                if (inp) { inp.type = 'email'; inp.placeholder = 'Registered email address'; inp.maxLength = 190; inp.value = ''; }
+                if (hint) hint.textContent = 'We will send a 6-digit OTP to your registered email address.';
+            } else if (otpLoginChannel === 'whatsapp') {
+                if (title) title.textContent = 'Login with WhatsApp OTP';
+                if (inp) { inp.type = 'tel'; inp.placeholder = '10-digit registered mobile'; inp.maxLength = 10; inp.value = ''; }
+                if (hint) hint.textContent = 'WhatsApp OTP works only when Super Admin enables the WhatsApp gateway and you enable WhatsApp notifications in your profile.';
+            } else {
+                if (title) title.textContent = 'Login with Mobile OTP';
+                if (inp) { inp.type = 'tel'; inp.placeholder = '10-digit registered mobile'; inp.maxLength = 10; inp.value = ''; }
+                if (hint) hint.textContent = 'We will send a 6-digit OTP to your registered notification channel.';
+            }
+            document.getElementById('otp-method-form').style.display = 'block';
+        }
+        function selectLoginOtpMethod(channel) {
+            otpLoginChannel = channel;
+            clearSectionError('user');
+            if (channel === 'whatsapp' && !loginOtpOptions.whatsapp_enabled) {
+                const note = document.getElementById('wa-otp-note');
+                if (note) { note.style.display = 'block'; note.textContent = 'WhatsApp OTP is not enabled by Super Admin yet.'; }
+                return;
+            }
+            renderOtpMethod();
+        }
+        async function openTryAnotherWay() {
+            const f = document.getElementById('user-login-form');
+            const b = document.getElementById('try-another-box');
+            if (!f || !b) return;
+            clearSectionError('user');
+            f.style.display = 'none';
+            b.style.display = 'block';
+            try {
+                const r = await fetch(`${getAuthApiBase()}/auth/login-otp-options`).then(x => x.json());
+                if (r.success) loginOtpOptions = r.data || loginOtpOptions;
+            } catch (e) {}
+            const waBtn = document.getElementById('wa-otp-option-btn');
+            const waNote = document.getElementById('wa-otp-note');
+            if (waBtn) {
+                waBtn.disabled = !loginOtpOptions.whatsapp_enabled;
+                if (!loginOtpOptions.whatsapp_enabled) {
+                    waBtn.title = 'Not enabled by Super Admin yet';
+                    if (waNote) { waNote.style.display = 'block'; waNote.textContent = 'WhatsApp OTP is available only after Super Admin enables it.'; }
+                } else if (waNote) { waNote.style.display = 'none'; }
+            }
+        }
+        function closeTryAnotherWay() {
+            const f = document.getElementById('user-login-form');
+            const b = document.getElementById('try-another-box');
+            if (f) f.style.display = 'block';
+            if (b) b.style.display = 'none';
+            clearSectionError('user');
+        }
+        function toggleOtpLogin() { openTryAnotherWay(); }
+        function getOtpLoginPayload() {
+            const raw = (document.getElementById('otp-login-identifier')?.value || '').trim();
+            if (otpLoginChannel === 'email') return { channel: 'email', email: raw.toLowerCase() };
+            return { channel: otpLoginChannel, mobile: raw.replace(/\D/g, '').slice(-10) };
+        }
+        function sendLoginOtp() {
+            const payload = getOtpLoginPayload();
+            if (otpLoginChannel === 'email') {
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email || '')) { showSectionError('user', 'Enter a valid registered email address.'); return; }
+            } else if ((payload.mobile || '').length !== 10) {
+                showSectionError('user', 'Enter a valid 10-digit mobile number.'); return;
+            }
+            clearSectionError('user');
+            fetch(`${getAuthApiBase()}/auth/send-login-otp`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(r => r.json()).then(d => {
+                if (d.success) alert(d.message || 'OTP sent!');
+                else showSectionError('user', d.message || 'Could not send OTP.');
+            }).catch(() => showSectionError('user', 'Could not connect to server.'));
+        }
+        function verifyLoginOtp() {
+            const payload = getOtpLoginPayload();
+            const otp = (document.getElementById('otp-login-code')?.value || '').trim();
+            if ((otpLoginChannel === 'email' && !payload.email) || (otpLoginChannel !== 'email' && (payload.mobile || '').length !== 10) || !otp) {
+                showSectionError('user', 'Enter your registered ' + (otpLoginChannel === 'email' ? 'email' : 'mobile number') + ' and OTP.'); return;
+            }
+            fetch(`${getAuthApiBase()}/auth/verify-login-otp`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.assign({ otp }, payload))
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    localStorage.setItem('aisu_token', data.data.access_token);
+                    if (data.data.refresh_token) localStorage.setItem('aisu_refresh', data.data.refresh_token);
+                    localStorage.setItem('aisu_user', JSON.stringify(data.data.user));
+                    redirectAfterLogin(data.data.user);
+                } else showSectionError('user', data.message || 'Invalid OTP.');
+            }).catch(() => showSectionError('user', 'Could not connect to server.'));
+        }
+
+        /* ── General user registration ── */
+        function toggleUserRegister(show) {
+            document.getElementById('user-login-form').style.display = show ? 'none' : '';
+            const tab = document.getElementById('try-another-box'); if (tab) tab.style.display = 'none';
+            document.getElementById('user-register-box').style.display = show ? '' : 'none';
+        }
+        async function handleUserRegister() {
+            const errEl = document.getElementById('reg-error-msg');
+            errEl.style.display = 'none';
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const mobile = document.getElementById('reg-mobile').value.trim();
+            const state = document.getElementById('reg-state').value.trim();
+            const password = document.getElementById('reg-password').value;
+            if (!name || !email || password.length < 6) {
+                errEl.textContent = 'Please enter Name, valid Email, and Password (min 6 chars).';
+                errEl.style.display = 'block'; return;
+            }
+            const verifyToken = (document.getElementById('reg-email-verify-token')?.value || '').trim();
+            if (!verifyToken) {
+                errEl.textContent = 'Please verify your email address with OTP before creating the account.';
+                errEl.style.display = 'block'; return;
+            }
+            try {
+                const r = await fetch(getAuthApiBase() + '/auth/register', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, mobile, state, password, email_verify_token: verifyToken })
+                });
+                const d = await r.json();
+                if (d.success && d.data?.access_token) {
+                    localStorage.setItem('aisu_token', d.data.access_token);
+                    if (d.data.refresh_token) localStorage.setItem('aisu_refresh', d.data.refresh_token);
+                    localStorage.setItem('aisu_user', JSON.stringify(d.data.user));
+                    redirectAfterLogin(d.data.user);
+                } else {
+                    errEl.textContent = d.message || 'Registration failed.';
+                    errEl.style.display = 'block';
+                }
+            } catch (e) { errEl.textContent = 'Could not connect to server.'; errEl.style.display = 'block'; }
+        }
+
+        /* ── Forgot password OTP flow ── */
+        let fpTimerInterval = null;
+
+        document.addEventListener('click', function (e) {
+            const option = e.target.closest('.fp-via-option');
+            if (!option) return;
+            const via = option.dataset.via;
+            document.querySelectorAll('.fp-via-option').forEach(el => {
+                el.style.borderColor = '#e2e8f0';
+                el.style.background = 'var(--light)';
+                el.querySelector('i').style.color = '#6b7280';
+                el.querySelector('div').style.color = 'var(--text-muted)';
+                el.querySelector('input').checked = false;
+            });
+            option.style.borderColor = 'var(--primary)';
+            option.style.background = '#fff7f0';
+            option.querySelector('i').style.color = 'var(--primary)';
+            option.querySelector('div').style.color = 'var(--dark)';
+            option.querySelector('input').checked = true;
+            const note = document.getElementById('fp-via-note');
+            note.innerHTML = via === 'sms'
+                ? '<i class="bi bi-info-circle me-1"></i>OTP will be sent via <strong>SMS</strong> to your registered mobile number.'
+                : '<i class="bi bi-info-circle me-1"></i>OTP will be sent via <strong>Email</strong> to your registered address.';
+        });
+
+        function getSelectedVia() {
+            const selected = document.querySelector('input[name="fp-via"]:checked');
+            return selected ? selected.value : 'email';
+        }
+
+        function openForgotModal() {
+            ['forgot-step1', 'forgot-step2', 'forgot-step3', 'forgot-step4'].forEach(id => {
+                document.getElementById(id).style.display = id === 'forgot-step1' ? 'block' : 'none';
+            });
+            document.getElementById('fp-identifier').value = '';
+            document.getElementById('fp-otp').value = '';
+            ['fp-step1-error', 'fp-step2-error', 'fp-step3-error'].forEach(id => document.getElementById(id).style.display = 'none');
+            document.querySelector('input[name="fp-via"][value="email"]').checked = true;
+            document.querySelectorAll('.fp-via-option').forEach(el => {
+                const isEmail = el.dataset.via === 'email';
+                el.style.borderColor = isEmail ? 'var(--primary)' : '#e2e8f0';
+                el.style.background = isEmail ? '#fff7f0' : 'var(--light)';
+                el.querySelector('i').style.color = isEmail ? 'var(--primary)' : '#6b7280';
+                el.querySelector('div').style.color = isEmail ? 'var(--dark)' : 'var(--text-muted)';
+            });
+            document.getElementById('fp-via-note').innerHTML = '<i class="bi bi-info-circle me-1"></i>OTP will be sent via <strong>Email</strong> to your registered address.';
+            document.getElementById('forgot-modal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeForgotModal() {
+            document.getElementById('forgot-modal').classList.remove('show');
+            document.body.style.overflow = '';
+            if (fpTimerInterval) clearInterval(fpTimerInterval);
+        }
+        document.getElementById('forgot-modal').addEventListener('click', function (e) {
+            if (e.target === this) closeForgotModal();
+        });
+
+        function fpSendOtp() {
+            const identifier = document.getElementById('fp-identifier').value.trim();
+            const via = getSelectedVia();
+            const errDiv = document.getElementById('fp-step1-error');
+            if (!identifier) { errDiv.textContent = 'Please enter your registered email or mobile number.'; errDiv.style.display = 'block'; return; }
+            errDiv.style.display = 'none';
+            fetch(`${getAuthApiBase()}/auth/forgot-password`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifier, via })
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    document.getElementById('forgot-step1').style.display = 'none';
+                    document.getElementById('forgot-step2').style.display = 'block';
+                    const maskedContact = data.data?.masked_mobile || data.data?.masked_email || identifier;
+                    const viaMethod = data.data?.via || via;
+                    document.getElementById('fp-sent-to-msg').innerHTML = 'An OTP has been sent to: <strong>' + maskedContact + '</strong>';
+                    document.getElementById('fp-via-confirm').textContent = 'Delivered via: ' + viaMethod.charAt(0).toUpperCase() + viaMethod.slice(1);
+                    fpStartTimer(120);
+                } else {
+                    errDiv.textContent = data.message || 'Account not found.';
+                    errDiv.style.display = 'block';
+                }
+            }).catch(() => { errDiv.textContent = 'Unable to connect to server. Please try again.'; errDiv.style.display = 'block'; });
+        }
+
+        function fpResendOtp() {
+            if (fpTimerInterval) clearInterval(fpTimerInterval);
+            const errDiv = document.getElementById('fp-step2-error');
+            errDiv.style.display = 'none';
+            document.getElementById('fp-otp').value = '';
+            const identifier = document.getElementById('fp-identifier').value.trim();
+            const via = getSelectedVia();
+            fetch(`${getAuthApiBase()}/auth/forgot-password`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifier, via })
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    const maskedContact = data.data?.masked_mobile || data.data?.masked_email || identifier;
+                    document.getElementById('fp-sent-to-msg').innerHTML = 'An OTP has been sent to: <strong>' + maskedContact + '</strong>';
+                    document.getElementById('fp-via-confirm').textContent = '';
+                    fpStartTimer(120);
+                } else {
+                    errDiv.textContent = data.message || 'Failed to resend OTP. Please try again.';
+                    errDiv.style.display = 'block';
+                }
+            }).catch(() => { errDiv.textContent = 'Unable to connect to server. Please try again.'; errDiv.style.display = 'block'; });
+        }
+
+        function fpStartTimer(seconds) {
+            const timerEl = document.getElementById('fp-timer');
+            let rem = seconds;
+            if (fpTimerInterval) clearInterval(fpTimerInterval);
+            timerEl.style.color = 'var(--primary)';
+            fpTimerInterval = setInterval(() => {
+                rem--;
+                const m = String(Math.floor(rem / 60)).padStart(2, '0');
+                const s = String(rem % 60).padStart(2, '0');
+                timerEl.textContent = m + ':' + s;
+                if (rem <= 0) { clearInterval(fpTimerInterval); timerEl.textContent = 'Expired'; timerEl.style.color = '#dc2626'; }
+            }, 1000);
+        }
+
+        function fpVerifyOtp() {
+            const entered = document.getElementById('fp-otp').value.trim();
+            const errDiv = document.getElementById('fp-step2-error');
+            const identifier = document.getElementById('fp-identifier').value.trim();
+            if (!entered || entered.length !== 6) {
+                errDiv.textContent = 'Please enter the 6-digit OTP sent to you.';
+                errDiv.style.display = 'block'; return;
+            }
+            fetch(`${getAuthApiBase()}/auth/verify-otp`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifier, otp: entered })
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    if (fpTimerInterval) clearInterval(fpTimerInterval);
+                    document.getElementById('forgot-step2').style.display = 'none';
+                    document.getElementById('forgot-step3').style.display = 'block';
+                } else {
+                    errDiv.textContent = data.message || 'Incorrect OTP.';
+                    errDiv.style.display = 'block';
+                }
+            }).catch(() => { errDiv.textContent = 'Unable to connect to server.'; errDiv.style.display = 'block'; });
+        }
+
+        function fpResetPassword() {
+            const pwd = document.getElementById('fp-newpwd').value;
+            const conf = document.getElementById('fp-confpwd').value;
+            const errDiv = document.getElementById('fp-step3-error');
+            const identifier = document.getElementById('fp-identifier').value.trim();
+            if (pwd.length < 6) { errDiv.textContent = 'Password must be at least 6 characters.'; errDiv.style.display = 'block'; return; }
+            if (pwd !== conf) { errDiv.textContent = 'Passwords do not match. Please re-enter.'; errDiv.style.display = 'block'; return; }
+            errDiv.style.display = 'none';
+            fetch(`${getAuthApiBase()}/auth/reset-password`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifier, new_password: pwd })
+            }).then(r => r.json()).then(data => {
+                if (data.success) {
+                    document.getElementById('forgot-step3').style.display = 'none';
+                    document.getElementById('forgot-step4').style.display = 'block';
+                } else {
+                    errDiv.textContent = data.message || 'Failed to reset password.';
+                    errDiv.style.display = 'block';
+                }
+            }).catch(() => { errDiv.textContent = 'Unable to connect to server.'; errDiv.style.display = 'block'; });
+        }
+
+        function switchAuthSection(section) {
+            const isAdmin = section === 'admin';
+            const userSec = document.getElementById('user-login-section');
+            const adminSec = document.getElementById('admin-login-section');
+            const btnUser = document.getElementById('tab-btn-user');
+            const btnAdmin = document.getElementById('tab-btn-admin');
+            if (userSec) userSec.style.display = isAdmin ? 'none' : '';
+            if (adminSec) adminSec.style.display = isAdmin ? '' : 'none';
+            if (btnUser) { btnUser.classList.toggle('active', !isAdmin); btnUser.setAttribute('aria-selected', String(!isAdmin)); }
+            if (btnAdmin) { btnAdmin.classList.toggle('active', isAdmin); btnAdmin.setAttribute('aria-selected', String(isAdmin)); }
+            clearSectionError('user');
+            clearSectionError('admin');
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadCaptcha('user');
+            loadCaptcha('admin');
+            if (window.AISUJurisdiction) { try { AISUJurisdiction.initJurisdictionSelects({ state: '#reg-state' }); } catch(e) {} }
+            const params = new URLSearchParams(location.search);
+            const activateTok = params.get('activate') || '';
+            if (activateTok) {
+                openActivationSetup(activateTok);
+                return;
+            }
+            const nextParam = params.get('next') || '';
+            const reasonParam = (params.get('reason') || '').toLowerCase();
+            if (reasonParam === 'event_register' || nextParam.startsWith('/competition?event=')) {
+                const banner = document.getElementById('event-login-banner');
+                if (banner) banner.style.display = 'block';
+            }
+            const sec = (params.get('section') || params.get('mode') || '').toLowerCase();
+            if (sec === 'admin') {
+                switchAuthSection('admin');
+            } else {
+                switchAuthSection('user');
+                if (params.get('tab') === 'register') toggleUserRegister(true);
+            }
+        });
+
+        async function openActivationSetup(tok) {
+            const card = document.querySelector('.login-card');
+            if (!card) return;
+            card.innerHTML = `<div class="login-brand"><div class="login-brand-wordmark"><span class="orange">AISU</span><span class="dark">4India</span></div><div class="login-brand-sub">Secure Account Activation</div></div><div class="text-center py-4 text-muted">Verifying activation link...</div>`;
+            try {
+                const apiBase = '/backend-php/api';
+                const r = await fetch(apiBase + '/auth/verify-activation?token=' + encodeURIComponent(tok)).then(x => x.json());
+                if (!r.success) throw new Error(r.message || 'Activation link invalid or expired.');
+                const d = r.data;
+                card.innerHTML = `
+                    <div class="login-brand"><div class="login-brand-wordmark"><span class="orange">AISU</span><span class="dark">4India</span></div><div class="login-brand-sub">Set Your Portal Password</div></div>
+                    <h2 class="login-card-title mb-2">Welcome, ${String(d.name||'Member').replace(/</g,'&lt;')}!</h2>
+                    <div class="alert alert-success small py-2 mb-3"><strong>ID:</strong> <code>${String(d.member_id||'').replace(/</g,'&lt;')}</code> · <strong>Email:</strong> ${String(d.email||'').replace(/</g,'&lt;')}</div>
+                    <div id="act-err" class="auth-error" style="display:none;"></div>
+                    <form id="act-form">
+                        <div class="mb-3"><label class="form-label">New Password (min 8 chars)</label><input type="password" id="act-pwd" class="form-control" minlength="8" required></div>
+                        <div class="mb-3"><label class="form-label">Confirm Password</label><input type="password" id="act-pwd2" class="form-control" minlength="8" required></div>
+                        <button type="submit" id="act-btn" class="btn w-100 fw-700 text-white py-2" style="background:var(--primary);border:0;border-radius:10px;">Activate Account &amp; Continue to Login</button>
+                    </form>`;
+                document.getElementById('act-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const p1 = document.getElementById('act-pwd').value;
+                    const p2 = document.getElementById('act-pwd2').value;
+                    const errEl = document.getElementById('act-err');
+                    if (p1 !== p2) { errEl.textContent = 'Passwords do not match.'; errEl.style.display = 'block'; return; }
+                    const btn = document.getElementById('act-btn'); btn.disabled = true;
+                    const res = await fetch(apiBase + '/auth/setup-password', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: tok, new_password: p1 }) }).then(x => x.json());
+                    if (!res.success) { errEl.textContent = res.message || 'Activation failed.'; errEl.style.display = 'block'; btn.disabled = false; return; }
+                    alert('✅ Account activated! Please log in with your email and new password.');
+                    window.location.href = 'login';
+                });
+            } catch (e) {
+                card.innerHTML = `<div class="login-brand"><div class="login-brand-wordmark"><span class="orange">AISU</span><span class="dark">4India</span></div></div><div class="alert alert-danger">${String(e.message||'Link expired').replace(/</g,'&lt;')}</div><a href="login" class="btn btn-dark w-100">Go to Login</a>`;
+            }
+        }
+    </script>
+<script src="js/aisu-ai-widget.js"></script>
+<script src="js/aisu-consent.js?v=20261227"></script>
+</body>
+
+</html>

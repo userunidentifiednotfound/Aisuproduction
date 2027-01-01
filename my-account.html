@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>My Dashboard | AISU – All India Students Union</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link href="img/favicon.svg" rel="icon" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #FF6F0F;
+      --primary-dark: #e05c00;
+      --dark: #0d1b2a;
+      --dark2: #152538;
+      --sidebar-w: 256px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f4f6fa;
+      color: #1e293b;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, h5, h6, .topbar-title { font-family: 'Saira', sans-serif; }
+
+    /* Sidebar */
+    #acct-sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--dark);
+      display: flex;
+      flex-direction: column;
+      z-index: 1050;
+      transition: transform 0.25s ease;
+      overflow-y: auto;
+    }
+    .sb-brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      text-decoration: none;
+    }
+    .sb-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-family: 'Saira', sans-serif;
+      flex-shrink: 0;
+    }
+    .sb-user {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sb-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--dark2); border: 2px solid var(--primary);
+      color: var(--primary); font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .sb-nav { padding: 10px 0; flex: 1; }
+    .sb-section {
+      color: rgba(255,255,255,0.72); font-size: 0.65rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.2px; padding: 10px 18px 4px;
+    }
+    .sb-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 18px; color: rgba(255,255,255,0.88);
+      font-size: 0.86rem; font-weight: 500; text-decoration: none;
+      border-left: 3px solid transparent; transition: all 0.2s;
+      cursor: pointer;
+    }
+    .sb-link:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .sb-link.active {
+      color: #fff; background: rgba(255,111,15,0.16); border-left-color: var(--primary);
+    }
+    .sb-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+    /* Main area */
+    #acct-main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left 0.25s ease;
+    }
+    .acct-topbar {
+      background: #fff; border-bottom: 1px solid #e2e8f0;
+      height: 62px; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .acct-content { padding: 24px; flex: 1; }
+
+    /* Cards & Pills */
+    .acct-card {
+      background: #fff; border: 1px solid #e7ecf2;
+      border-radius: 14px; padding: 20px;
+      box-shadow: 0 2px 10px rgba(13,27,42,0.04);
+    }
+    .kpi-card {
+      background: #fff; border: 1px solid #e7ecf2; border-radius: 14px; padding: 18px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 2px 10px rgba(13,27,42,0.04);
+    }
+    .kpi-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; flex-shrink: 0;
+    }
+    .acct-label { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: #64748b; font-weight: 700; }
+    .acct-value { font-weight: 600; color: #0f172a; }
+    .status-pill {
+      font-size: .72rem; font-weight: 700; padding: 4px 10px;
+      border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; display: inline-block;
+    }
+    .st-active { background: #dcfce7; color: #166534; }
+    .st-pending { background: #ffedd5; color: #9a3412; }
+    .st-revoked { background: #fee2e2; color: #991b1b; }
+    .st-muted { background: #f1f5f9; color: #475569; }
+
+    .hero-banner-student {
+      background: linear-gradient(135deg, #0d1b2a 0%, #1c3554 100%);
+      color: #fff; border-radius: 16px; padding: 24px;
+      border-left: 5px solid var(--primary);
+    }
+    .hero-banner-user {
+      background: linear-gradient(135deg, #0d1b2a 0%, #243b55 100%);
+      color: #fff; border-radius: 16px; padding: 24px;
+      border-left: 5px solid #38bdf8;
+    }
+    .student-id-card {
+      background: linear-gradient(135deg, #0d1b2a 0%, #162b44 70%, #2d1b12 100%);
+      color: #fff; border-radius: 16px; padding: 22px;
+      border: 1px solid rgba(255,111,15,0.35);
+      position: relative; overflow: hidden;
+    }
+
+    .acct-panel { display: none; }
+    .acct-panel.active { display: block; }
+
+    #sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1040; }
+    @media (max-width: 991px) {
+      #acct-sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+      #acct-sidebar.mobile-open { transform: translateX(0); }
+      #acct-main { margin-left: 0 !important; }
+      #sb-overlay.active { display: block; }
+      .acct-content { padding: 16px; }
+    }
+    @media (min-width: 992px) {
+      #acct-sidebar.collapsed { transform: translateX(calc(-1 * var(--sidebar-w))); }
+      #acct-main.expanded { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="sb-overlay" onclick="closeSidebar()"></div>
+
+<aside id="acct-sidebar">
+  <a href="/" class="sb-brand">
+    <div class="sb-logo">AI</div>
+    <div>
+      <div class="text-white fw-700" style="font-family:'Saira',sans-serif;line-height:1.1;">AISU4India</div>
+      <div style="color:rgba(255,255,255,0.78);font-size:0.7rem;" id="sb-portal-sub">Participant Portal</div>
+    </div>
+  </a>
+
+  <div class="sb-user">
+    <div class="sb-avatar" id="sb-avatar">U</div>
+    <div class="overflow-hidden">
+      <div class="text-white fw-600 text-truncate" style="font-size:0.86rem;" id="sb-user-name">Loading…</div>
+      <span class="badge" style="background:rgba(255,111,15,0.2);color:#ff9b54;font-size:0.68rem;" id="sb-role-label">Account</span>
+    </div>
+  </div>
+
+  <div class="sb-nav">
+    <div class="sb-section">Dashboard</div>
+    <a class="sb-link active" data-tab="overview" onclick="switchTab('overview')"><i class="bi bi-grid-1x2-fill"></i> Overview</a>
+    <a class="sb-link" data-tab="events" onclick="switchTab('events')"><i class="bi bi-trophy-fill"></i> Events &amp; Quizzes</a>
+    <a class="sb-link" data-tab="certificates" onclick="switchTab('certificates')"><i class="bi bi-patch-check-fill"></i> Certificates &amp; Wins</a>
+    <a class="sb-link" data-tab="referrals" onclick="switchTab('referrals')"><i class="bi bi-share-fill"></i> Share &amp; Earn</a>
+    <a class="sb-link d-none" id="sb-eval-link" href="admin?panel=my-evaluations"><i class="bi bi-clipboard-check-fill"></i> My Evaluations</a>
+
+    <div class="sb-section mt-2" id="sb-section-role">Membership</div>
+    <a class="sb-link" data-tab="membership" onclick="switchTab('membership')"><i class="bi bi-person-vcard-fill"></i> <span id="sb-mem-label">Membership / ID Card</span></a>
+    <a class="sb-link" data-tab="submissions" onclick="switchTab('submissions')"><i class="bi bi-folder2-open"></i> Complaints, ICell &amp; Internships</a>
+
+    <div class="sb-section mt-2">Settings</div>
+    <a class="sb-link" data-tab="profile" onclick="switchTab('profile')"><i class="bi bi-person-circle"></i> My Profile</a>
+    <a class="sb-link" data-tab="notifications" onclick="switchTab('notifications')"><i class="bi bi-bell-fill"></i> Notifications &amp; Security</a>
+    <a class="sb-link" href="/"><i class="bi bi-globe2"></i> Public Website</a>
+  </div>
+
+  <div class="sb-footer">
+    <button id="nav-logout" class="btn btn-sm w-100 text-start text-white border-0 p-0 d-flex align-items-center gap-2">
+      <i class="bi bi-box-arrow-left text-danger"></i> Sign Out
+    </button>
+  </div>
+</aside>
+
+<div id="acct-main">
+  <header class="acct-topbar">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm border-0 fs-5 text-dark" onclick="toggleSidebar()" aria-label="Toggle Menu"><i class="bi bi-list"></i></button>
+      <span class="topbar-title mb-0" id="topbar-title">Overview</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm btn-outline-secondary" id="dark-mode-btn" onclick="toggleDarkMode()" title="Toggle dark mode"><i class="bi bi-moon-stars me-1"></i>Dark</button>
+      <div data-aisu-notifications="account"></div>
+      <span class="status-pill st-muted d-none d-sm-inline-block" id="topbar-role-pill">—</span>
+      <a href="competition" class="btn btn-sm fw-600" style="background:var(--primary);color:#fff;">
+        <i class="bi bi-calendar-event me-1"></i><span class="d-none d-md-inline">Competition Portal</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="acct-content">
+    <div id="acct-status" class="text-center text-muted py-5">
+      <div class="spinner-border text-warning mb-2" role="status"></div>
+      <div>Loading your dashboard…</div>
+    </div>
+
+    <div id="acct-wrap" style="display:none;">
+
+      <!-- TAB: OVERVIEW -->
+      <div class="acct-panel active" id="tab-overview">
+        <!-- Role-Specific Welcome Hero -->
+        <div id="role-banner-student" class="hero-banner-student mb-4 d-none">
+          <div class="row align-items-center g-3">
+            <div class="col-md-8">
+              <div class="small text-uppercase fw-700 mb-1" style="color:#ff9b54;letter-spacing:1px;">AISU Student Member Portal</div>
+              <h4 class="fw-800 mb-1">Welcome back, <span id="stu-hero-name">Student</span>!</h4>
+              <p class="small text-white mb-0" style="opacity:.9;">Enjoy verified Student Member access to national competitions, exam-mode quizzes, fee waivers on eligible student events, and official certificates.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <span class="badge px-3 py-2" style="background:rgba(255,111,15,0.22);color:#ffb074;border:1px solid rgba(255,111,15,0.45);font-size:0.8rem;">
+                <i class="bi bi-mortarboard-fill me-1"></i>Student Member
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div id="role-banner-user" class="hero-banner-user mb-4 d-none">
+          <div class="row align-items-center g-3">
+            <div class="col-md-8">
+              <div class="small text-uppercase fw-700 mb-1" style="color:#7dd3fc;letter-spacing:1px;">General User Account</div>
+              <h4 class="fw-800 mb-1">Welcome, <span id="usr-hero-name">Participant</span>!</h4>
+              <p class="small text-white mb-0" style="opacity:.9;">Participate in AISU competitions &amp; events, track certificates, file student grievances, or upgrade to official AISU Membership.</p>
+            </div>
+            <div class="col-md-4 d-flex flex-wrap justify-content-md-end gap-2">
+              <a href="student-membership" class="btn btn-sm fw-600" style="background:var(--primary);color:#fff;">Apply Student Membership</a>
+              <a href="primary-membership" class="btn btn-sm btn-outline-light fw-600">Primary Membership</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#fff3e8;color:var(--primary);"><i class="bi bi-person-badge-fill"></i></div>
+              <div>
+                <div class="acct-label">Membership</div>
+                <div class="fw-700 mt-1" id="kpi-mem">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#eff6ff;color:#2563eb;"><i class="bi bi-trophy-fill"></i></div>
+              <div>
+                <div class="acct-label">Registrations</div>
+                <div class="fw-700 fs-5" id="kpi-regs">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#ecfdf5;color:#059669;"><i class="bi bi-patch-check-fill"></i></div>
+              <div>
+                <div class="acct-label">Certificates</div>
+                <div class="fw-700 fs-5" id="kpi-certs">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="bi bi-stars"></i></div>
+              <div>
+                <div class="acct-label">Points &amp; Badge</div>
+                <div class="fw-700 fs-5" id="kpi-points">0 pts</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="competition" class="btn btn-sm fw-600" style="background:var(--primary);color:#fff;"><i class="bi bi-trophy me-1"></i>Browse Competitions</a>
+          <a href="complaint" class="btn btn-sm btn-outline-dark fw-600"><i class="bi bi-shield-exclamation me-1"></i>File Complaint</a>
+          <a href="innovations#icell-proposal-form" class="btn btn-sm btn-outline-primary fw-600"><i class="bi bi-lightbulb me-1"></i>Submit ICell Proposal</a>
+          <a href="internship" class="btn btn-sm btn-outline-success fw-600"><i class="bi bi-briefcase me-1"></i>Apply Internship</a>
+          <a href="affiliation" class="btn btn-sm btn-outline-secondary fw-600"><i class="bi bi-building me-1"></i>Org Affiliation</a>
+        </div>
+
+        <!-- Overview Two-Column Grid: Membership Snapshot + Points & Available Events -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-5">
+            <div class="acct-card h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-700 mb-0" id="mem-card-title">Membership &amp; ID</h6>
+                <span id="mem-status" class="status-pill st-muted">—</span>
+              </div>
+              <div id="mem-body" class="small text-muted">Loading membership details…</div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="acct-card h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-700 mb-0">Points &amp; Recognition</h6>
+                <span class="small text-muted">Participation milestones</span>
+              </div>
+              <div id="points-body" class="small text-muted">Loading…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="acct-card mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-700 mb-0">Available Events &amp; Competitions</h6>
+            <a href="competition" class="small fw-600 text-decoration-none" style="color:var(--primary);">Open Competition Portal →</a>
+          </div>
+          <div id="avail-events-body" class="row g-3 small text-muted">Loading…</div>
+        </div>
+        <div class="acct-card mb-4" id="ai-rec-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-700 mb-0"><i class="bi bi-cpu text-success me-1"></i>Recommended For You (AISU Own AI)</h6>
+            <span class="badge bg-success-subtle text-success border small">Personalized</span>
+          </div>
+          <div id="ai-rec-body" class="small text-muted">Loading recommendations…</div>
+        </div>
+      </div>
+
+      <!-- TAB: EVENTS & REGISTRATIONS -->
+      <div class="acct-panel" id="tab-events">
+        <div class="acct-card mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <h5 class="fw-700 mb-0">My Event &amp; Competition Registrations</h5>
+              <div class="small text-muted">Start scheduled exam-mode quizzes, join group quiz rooms, or view leaderboards.</div>
+            </div>
+            <a href="competition" class="btn btn-sm fw-600" style="background:var(--primary);color:#fff;">Register for New Event</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Competition / Event</th><th>Registered</th><th>Fee</th><th>Status</th><th>Score / Rank</th></tr></thead>
+              <tbody id="reg-body">
+                <tr><td colspan="5" class="text-muted text-center py-4">No event registrations yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: CERTIFICATES & AWARDS -->
+      <div class="acct-panel" id="tab-certificates">
+        <div class="acct-card mb-4" id="awards">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-700 mb-0">Wins &amp; Award Photographs</h5>
+            <span class="small text-muted">Upload your photo if shortlisted</span>
+          </div>
+          <div id="awards-body" class="small text-muted">Loading…</div>
+        </div>
+
+        <div class="acct-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-700 mb-0">My Certificates</h5>
+            <a href="cert-verify" class="small text-decoration-none" style="color:var(--primary);">Public Verification →</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Certificate No.</th><th>Programme</th><th>Type</th><th>Issued</th><th>Status</th><th>Download</th></tr></thead>
+              <tbody id="cert-body">
+                <tr><td colspan="6" class="text-muted text-center py-4">No certificates issued yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SHARE & EARN -->
+      <div class="acct-panel" id="tab-referrals">
+        <div class="acct-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-700 mb-0"><i class="bi bi-share-fill me-2" style="color:var(--primary);"></i>Share &amp; Earn Referral Program</h5>
+              <div class="small text-muted">Share paid events or Student Membership using your official ID. Commission becomes payable on every completed block of <strong>100</strong> successful eligible registrations.</div>
+            </div>
+            <span class="badge bg-warning text-dark" id="ref-pay-status">—</span>
+          </div>
+          <div id="ref-link-box" class="p-3 rounded-3 bg-light border mb-3 small text-muted">Loading referral details…</div>
+          <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><div class="p-3 rounded-3 bg-light"><div class="acct-label">Total Referrals</div><div class="fw-800 fs-5" id="ref-total">0</div></div></div>
+            <div class="col-6 col-md-3"><div class="p-3 rounded-3 bg-light"><div class="acct-label">Eligible (Paid)</div><div class="fw-800 fs-5 text-primary" id="ref-eligible">0</div></div></div>
+            <div class="col-6 col-md-3"><div class="p-3 rounded-3 bg-light"><div class="acct-label">Completed 100-Blocks</div><div class="fw-800 fs-5 text-success" id="ref-blocks">0</div></div></div>
+            <div class="col-6 col-md-3"><div class="p-3 rounded-3 bg-light"><div class="acct-label">Toward Next Block</div><div class="fw-800 fs-5" id="ref-rem">0 / 100</div></div></div>
+            <div class="col-6 col-md-3"><div class="p-3 rounded-3 border"><div class="acct-label">Total Commission</div><div class="fw-700" id="ref-calc">₹0</div></div></div>
+            <div class="col-6 col-md-3"><div class="p-3 rounded-3 border"><div class="acct-label">Payable (Completed)</div><div class="fw-700 text-success" id="ref-payable">₹0</div></div></div>
+            <div class="col-6 col-md-3"><div class="p-3 rounded-3 border"><div class="acct-label">Paid Out</div><div class="fw-700" id="ref-paid">₹0</div></div></div>
+            <div class="col-6 col-md-3"><div class="p-3 rounded-3 border"><div class="acct-label">Outstanding Payable</div><div class="fw-700 text-warning" id="ref-out">₹0</div></div></div>
+          </div>
+          <div class="progress mb-2" style="height:10px;"><div class="progress-bar" id="ref-progress" style="background:var(--primary);width:0%;"></div></div>
+          <div class="small text-muted mb-3" id="ref-progress-note">0 / 100 eligible registrations in current block</div>
+          <h6 class="fw-700 mt-4 mb-2">Payout History</h6>
+          <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Date</th><th>Ref #</th><th>Mode</th><th>Amount</th><th>Status</th></tr></thead><tbody id="ref-payouts-body"><tr><td colspan="5" class="text-muted text-center py-3">No payouts yet.</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- TAB: MEMBERSHIP / UPGRADE -->
+      <div class="acct-panel" id="tab-membership">
+        <div id="membership-tab-content" class="row g-4">
+          <div class="col-12">
+            <div class="acct-card text-muted small">Loading membership view…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SUBMISSIONS (COMPLAINTS & ICELL) -->
+      <div class="acct-panel" id="tab-submissions">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="acct-card h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-700 mb-0">My Complaints</h5>
+                <a href="complaint" class="btn btn-sm btn-outline-dark">+ File Complaint</a>
+              </div>
+              <div id="my-complaints-body" class="small text-muted">Loading…</div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="acct-card h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-700 mb-0">My ICell Innovation Proposals</h5>
+                <a href="innovations#icell-proposal-form" class="btn btn-sm btn-outline-primary">+ Submit Proposal</a>
+              </div>
+              <div id="my-icell-body" class="small text-muted">Loading…</div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="acct-card h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-700 mb-0">My Internship Applications</h5>
+                <a href="internship" class="btn btn-sm btn-outline-success">+ Apply Internship</a>
+              </div>
+              <div id="my-internships-body" class="small text-muted">Loading…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: NOTIFICATIONS & SECURITY -->
+      <div class="acct-panel" id="tab-notifications">
+        <div class="acct-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="fw-700 mb-0">Notifications &amp; Channel Preferences</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select id="notif-pref-select" class="form-select form-select-sm" style="width:auto;">
+                <option value="email">Email Only</option>
+                <option value="whatsapp">Email + WhatsApp</option>
+                <option value="sms">Email + Normal SMS</option>
+                <option value="whatsapp_sms">Email + WhatsApp + Normal SMS</option>
+              </select>
+              <button class="btn btn-sm fw-600" style="background:var(--primary);color:#fff;" onclick="saveNotifPref()">Save Preference</button>
+            </div>
+          </div>
+          <div id="notif-body" class="small text-muted">Loading…</div>
+        </div>
+
+        <div class="acct-card">
+          <h5 class="fw-700 mb-3">Change Account Password</h5>
+          <div class="row g-2">
+            <div class="col-md-4"><label class="form-label small fw-600">Current Password</label><input type="password" id="sec-cur-pwd" class="form-control form-control-sm"></div>
+            <div class="col-md-4"><label class="form-label small fw-600">New Password (min 8 chars)</label><input type="password" id="sec-new-pwd" class="form-control form-control-sm"></div>
+            <div class="col-md-4 d-flex align-items-end"><button class="btn btn-sm fw-600 w-100" style="background:var(--dark);color:#fff;" onclick="updateMyPassword()">Update Password</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: MY PROFILE -->
+      <div class="acct-panel" id="tab-profile">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h5 class="fw-700 mb-0"><i class="bi bi-person-circle me-2" style="color:var(--primary);"></i>My Profile</h5>
+            <div class="small text-muted">Edit your personal details and add or change your profile photo.</div>
+          </div>
+        </div>
+        <div id="my-profile-root"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="py-3 px-4 bg-white border-top text-center small text-muted">
+    &copy; 2026 All India Students Union (AISU) &middot; <a href="privacy-policy" class="text-muted text-decoration-none">Privacy Policy</a> &middot; <a href="contact" class="text-muted text-decoration-none">Contact Us</a>
+  </footer>
+</div>
+
+<!-- Exam-Mode Quiz Full-Screen Overlay (not a dialog box) -->
+<div id="examQuizModal" style="display:none;position:fixed;inset:0;z-index:2147483600;background:#f8fafc;overflow:auto;">
+  <div style="min-height:100vh;display:flex;flex-direction:column;background:#fff;">
+    <div style="position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 18px;background:#0f172a;color:#fff;">
+      <h6 class="fw-700 mb-0" id="eq-title">Exam-Mode Quiz</h6>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-warning text-dark" id="eq-tabs">Tabs: 0</span>
+        <span class="badge bg-danger" id="eq-timer">--:--</span>
+      </div>
+    </div>
+    <div id="eq-body" style="flex:1;padding:18px;max-width:1000px;width:100%;margin:0 auto;"></div>
+    <div style="position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 18px;background:#fff;border-top:1px solid #e2e8f0;">
+      <span class="small text-muted"><i class="bi bi-arrows-fullscreen me-1"></i>Full-screen exam mode. Keep this tab active.</span>
+      <button class="btn btn-primary fw-600" id="eq-submit-btn" onclick="submitExamQuiz()">Submit Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- Competition Entry Submission Modal (Poster, Team Essay, Speech, Art, Debate, etc.) -->
+<div class="modal fade" id="submitEntryModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background:var(--dark);color:#fff;">
+        <h6 class="modal-title fw-700" id="se-title"><i class="bi bi-cloud-upload me-2" style="color:var(--primary);"></i>Submit Competition Entry</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="se-comp-id">
+        <div id="se-meta" class="alert alert-light border small mb-3"></div>
+        <div id="se-current" class="mb-3" style="display:none;"></div>
+        <div class="mb-3">
+          <label class="form-label small fw-600">Upload File (Image / PDF / DOC / PPT / Audio / Video — max 15 MB)</label>
+          <input type="file" id="se-file" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.ppt,.pptx,.txt,.mp3,.wav,.mp4,.mov,.webm">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-600">External Link (Google Drive / YouTube / Canva — optional)</label>
+          <input type="url" id="se-link" class="form-control form-control-sm" placeholder="https://...">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-600">Essay Text / Speech Script / Entry Description</label>
+          <textarea id="se-desc" class="form-control form-control-sm" rows="5" placeholder="Paste your essay/slogan text or add notes for evaluators..."></textarea>
+        </div>
+        <div id="se-msg" class="small mt-2" style="display:none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary fw-600 btn-sm" id="se-save-btn" onclick="submitCompEntry()"><i class="bi bi-check2-circle me-1"></i>Save &amp; Submit Entry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit / Cancel Event Registration Modal (before registration end time) -->
+<div class="modal fade" id="editRegModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background:var(--dark);color:#fff;">
+        <h6 class="modal-title fw-700"><i class="bi bi-pencil-square me-2" style="color:var(--primary);"></i>Edit Registration</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="er-reg-id">
+        <div id="er-meta" class="alert alert-light border small mb-3"></div>
+        <div class="mb-2">
+          <label class="form-label small fw-600">Competition *</label>
+          <select class="form-select form-select-sm" id="er-comp"></select>
+          <div class="form-text">You can change to any open competition in the same event, within your level and the max competitions limit.</div>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-6"><label class="form-label small fw-600">State</label><input type="text" class="form-control form-control-sm" id="er-state"></div>
+          <div class="col-md-6"><label class="form-label small fw-600">School / College / Institution</label><input type="text" class="form-control form-control-sm" id="er-inst"></div>
+        </div>
+        <div id="er-msg" class="small mt-2" style="display:none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-danger btn-sm me-auto" id="er-cancel-btn" onclick="cancelMyRegistration()">Cancel Registration</button>
+        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary btn-sm fw-600" id="er-save-btn" onclick="saveEditRegistration()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/jurisdiction.js?v=20261222"></script>
+<script src="js/aisu-profile.js?v=20261222"></script>
+<script>
+(function () {
+  const s = document.createElement('style');
+  s.textContent = '@keyframes slideInRight{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}';
+  document.head.appendChild(s);
+})();
+function _ensureTC() {
+  if (document.getElementById('aisuToastContainer')) return;
+  const tc = document.createElement('div');
+  tc.id = 'aisuToastContainer';
+  tc.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:10px;max-width:360px;';
+  document.body.appendChild(tc);
+}
+function showToast(msg, type, duration) {
+  type = type || 'info'; duration = duration === undefined ? 4000 : duration; _ensureTC();
+  const colors = { success:'#22c55e', error:'#ef4444', info:'#0ea5e9', warning:'#f59e0b' };
+  const icons = { success:'bi-check-circle-fill', error:'bi-x-circle-fill', info:'bi-info-circle-fill', warning:'bi-exclamation-triangle-fill' };
+  const t = document.createElement('div');
+  t.style.cssText = `background:#fff;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,0.15);border-left:4px solid ${colors[type]||colors.info};padding:12px 16px;display:flex;align-items:flex-start;gap:10px;animation:slideInRight .3s ease;`;
+  t.innerHTML = `<i class="bi ${icons[type]||icons.info}" style="color:${colors[type]||colors.info};font-size:1.1rem;flex-shrink:0;"></i><div class="small" style="color:#1e293b;white-space:pre-line;line-height:1.5;flex:1;">${String(msg||'').replace(/</g,'&lt;')}</div><button onclick="this.parentNode.remove()" style="background:none;border:none;cursor:pointer;color:#94a3b8;">&times;</button>`;
+  document.getElementById('aisuToastContainer').appendChild(t);
+  if (duration > 0) setTimeout(() => { try { t.remove(); } catch(e){} }, duration);
+}
+window.alert = msg => showToast(msg, String(msg).toLowerCase().includes('fail') || String(msg).toLowerCase().includes('error') ? 'error' : 'success');
+
+window.toggleSidebar = function () {
+  const sb = document.getElementById('acct-sidebar'), main = document.getElementById('acct-main'), ov = document.getElementById('sb-overlay');
+  if (window.innerWidth < 992) { sb.classList.toggle('mobile-open'); ov.classList.toggle('active'); }
+  else { sb.classList.toggle('collapsed'); main.classList.toggle('expanded'); }
+};
+window.closeSidebar = function () {
+  document.getElementById('acct-sidebar')?.classList.remove('mobile-open');
+  document.getElementById('sb-overlay')?.classList.remove('active');
+};
+
+const TAB_TITLES = {
+  overview: 'Overview', events: 'Events & Quizzes', certificates: 'Certificates & Wins', referrals: 'Share & Earn',
+  membership: 'Membership & Digital ID', submissions: 'Complaints & ICell', notifications: 'Notifications & Security',
+  profile: 'My Profile'
+};
+window.switchTab = function (tabId) {
+  if (tabId === 'referrals' && !window._canUseReferrals) return;
+  document.querySelectorAll('.acct-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-link[data-tab]').forEach(l => l.classList.remove('active'));
+  document.getElementById('tab-' + tabId)?.classList.add('active');
+  document.querySelector(`.sb-link[data-tab="${tabId}"]`)?.classList.add('active');
+  document.getElementById('topbar-title').textContent = TAB_TITLES[tabId] || 'Dashboard';
+  if (window.innerWidth < 992) closeSidebar();
+  if (tabId === 'profile' && window.AISUProfile) {
+    window.AISUProfile.mount('my-profile-root', {
+      onUpdated: function(d) {
+        const n = document.getElementById('sb-user-name'); if (n) n.textContent = d.name || 'Member';
+        const a = document.getElementById('sb-avatar');
+        if (a) {
+          if (d.photo_url) a.innerHTML = `<img src="${d.photo_url}?v=${Date.now()}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">`;
+          else a.textContent = (d.name || 'U')[0].toUpperCase();
+        }
+      }
+    });
+  }
+};
+
+(async function () {
+  const API = '/backend-php/api';
+  const token = localStorage.getItem('aisu_token') || '';
+  if (!token) { window.location.href = 'login?next=' + encodeURIComponent('/my-account'); return; }
+  const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+  function fmtDate(v) { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); }
+  function pill(status) {
+    const s = String(status || '').toLowerCase();
+    const cls = ['active','approved','valid','renewed','confirmed'].includes(s) ? 'st-active'
+              : ['revoked','rejected','terminated','cancelled','disqualified'].includes(s) ? 'st-revoked'
+              : ['pending','pending_approval','results_pending','under_review'].includes(s) ? 'st-pending' : 'st-muted';
+    return `<span class="status-pill ${cls}">${esc(status || '—')}</span>`;
+  }
+
+  document.getElementById('nav-logout').onclick = function (e) {
+    e.preventDefault();
+    localStorage.removeItem('aisu_token'); localStorage.removeItem('aisu_refresh'); localStorage.removeItem('aisu_user');
+    window.location.href = 'login';
+  };
+
+  let user = (function () { try { return JSON.parse(localStorage.getItem('aisu_user') || 'null'); } catch { return null; } })();
+  try {
+    const meRes = await fetch(API + '/auth/me', { headers });
+    if (meRes.status === 401) { window.location.href = 'login?next=my-account'; return; }
+    const meJson = await meRes.json();
+    if (meJson.success && meJson.data) {
+      user = meJson.data;
+      localStorage.setItem('aisu_user', JSON.stringify(user));
+    }
+  } catch (e) {}
+
+  if (!user) { window.location.href = 'login'; return; }
+  const role = String(user.role || 'user').toLowerCase();
+  // Only platform administrators are moved out of the personal dashboard.
+  // External evaluators stay on their personal dashboard and get an evaluation link.
+  if (role === 'super_admin') { window.location.href = 'admin'; return; }
+  if (role === 'org_member') { window.location.href = 'org_members'; return; }
+
+  if (role === 'evaluator' || user.is_evaluator) {
+    document.getElementById('sb-eval-link')?.classList.remove('d-none');
+  }
+
+  const isStudentRole = role === 'student';
+  // Share & Earn is only for Student Members. General users and evaluators must not see it.
+  window._canUseReferrals = isStudentRole;
+  const referralNav = document.querySelector('.sb-link[data-tab="referrals"]');
+  if (!isStudentRole) {
+    if (referralNav) referralNav.classList.add('d-none');
+    document.getElementById('tab-referrals')?.classList.remove('active');
+  } else if (referralNav) {
+    referralNav.classList.remove('d-none');
+  }
+  const isEvaluatorRole = role === 'evaluator' || !!user.is_evaluator;
+  const roleLabel = isStudentRole ? 'Student Member' : (isEvaluatorRole ? 'External Evaluator' : 'General User');
+  document.getElementById('sb-user-name').textContent = user.name || 'Member';
+  document.getElementById('sb-avatar').textContent = (user.name || 'U')[0].toUpperCase();
+  document.getElementById('sb-role-label').textContent = roleLabel;
+  document.getElementById('sb-portal-sub').textContent = isStudentRole ? 'Student Member Portal' : (isEvaluatorRole ? 'Evaluator Portal' : 'Participant Portal');
+  document.getElementById('topbar-role-pill').textContent = roleLabel;
+  document.getElementById('topbar-role-pill').className = 'status-pill ' + ((isStudentRole || isEvaluatorRole) ? 'st-active' : 'st-muted') + ' d-none d-sm-inline-block';
+
+  if (isStudentRole) {
+    document.getElementById('role-banner-student').classList.remove('d-none');
+    document.getElementById('stu-hero-name').textContent = (user.name || 'Student').split(' ')[0];
+    document.getElementById('sb-mem-label').textContent = 'Student ID Card';
+  } else {
+    document.getElementById('role-banner-user').classList.remove('d-none');
+    document.getElementById('usr-hero-name').textContent = (user.name || 'Participant').split(' ')[0];
+    document.getElementById('sb-mem-label').textContent = 'Membership Upgrade';
+  }
+
+  async function loadMembership() {
+    const res = await fetch(API + '/account/membership', { headers });
+    const json = await res.json();
+    const body = document.getElementById('mem-body');
+    const statusEl = document.getElementById('mem-status');
+    const tabWrap = document.getElementById('membership-tab-content');
+    const kpiMem = document.getElementById('kpi-mem');
+    if (!json.success) { body.textContent = json.message || 'Could not load membership.'; return; }
+
+    const kind = json.data.kind;
+    if (kind === 'student' && json.data.student) {
+      const s = json.data.student;
+      const st = s.status || 'pending';
+      statusEl.outerHTML = pill(st).replace('class="status-pill', 'id="mem-status" class="status-pill');
+      kpiMem.textContent = (s.student_id || st).toUpperCase();
+      body.innerHTML = `
+        <div class="row g-2">
+          <div class="col-6"><div class="acct-label">Student ID</div><div class="acct-value">${esc(s.student_id || 'Pending issuance')}</div></div>
+          <div class="col-6"><div class="acct-label">Validity</div><div class="acct-value">${esc(fmtDate(s.expiry_date))}</div></div>
+          <div class="col-12"><div class="acct-label">Institution</div><div class="acct-value">${esc(s.institution || '—')}</div></div>
+        </div>
+        <div class="mt-3"><button class="btn btn-xs btn-outline-primary py-1 px-2" style="font-size:.76rem;" onclick="switchTab('membership')">View Full Student ID Card →</button></div>`;
+
+      const isApproved = st.toLowerCase() === 'approved' && Boolean(s.student_id);
+      const addrFull = [s.parent_name ? ('S/O ' + s.parent_name) : '', s.address, s.district, s.state, s.pin].filter(Boolean).join(', ');
+      const photoUrl = s.photo ? ('/backend-php/uploads/photo/' + encodeURIComponent(s.photo)) : '';
+      const issueDt = s.approved_at ? fmtDate(s.approved_at) : fmtDate(s.created_at);
+      const wmBg = `repeating-linear-gradient(-15deg, rgba(13,27,42,0.03) 0, rgba(13,27,42,0.03) 1px, transparent 1px, transparent 28px)`;
+      const officialFront = isApproved ? `
+        <div id="official-student-eid-front" style="background:#fff;border:2px solid #0d1b2a;border-radius:12px;overflow:hidden;position:relative;max-width:520px;box-shadow:0 8px 28px rgba(0,0,0,0.14);background-image:${wmBg};">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:2px solid #0d1b2a;background:#fff;">
+            <img src="imgnew/fiya-logo.webp" alt="FIYA" style="width:52px;height:52px;object-fit:contain;border-radius:50%;">
+            <div style="text-align:center;flex:1;padding:0 6px;">
+              <div style="color:#ff6f0f;font-weight:800;font-size:1.15rem;letter-spacing:.4px;font-family:'Saira',sans-serif;line-height:1.1;">ALL INDIA STUDENTS UNION</div>
+              <div style="font-size:0.66rem;color:#1e293b;font-weight:600;">A Div. of Federation of Indian Youth Association</div>
+              <div style="font-size:0.62rem;color:#475569;">(Registered under Indian Trust Act, 1882)</div>
+            </div>
+            <img src="imgnew/aisulogo.jpg" alt="AISU" style="width:52px;height:52px;object-fit:contain;border-radius:50%;">
+          </div>
+          <div style="padding:10px 16px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:1.05rem;font-weight:800;color:#ff6f0f;text-transform:uppercase;letter-spacing:.2px;margin-bottom:6px;line-height:1.15;">${esc(s.fullname)}</div>
+              <table style="font-size:0.74rem;line-height:1.5;color:#111;width:100%;">
+                <tr><td style="color:#15803d;font-weight:700;width:82px;vertical-align:top;">Designation</td><td>: <strong>Student Member, ${esc(s.state||'India')}</strong></td></tr>
+                <tr><td style="color:#15803d;font-weight:700;vertical-align:top;">D.O.B</td><td>: ${esc(fmtDate(s.dob))}</td></tr>
+                <tr><td style="color:#15803d;font-weight:700;vertical-align:top;">Gender</td><td>: ${esc(s.gender||'—')}</td></tr>
+                <tr><td style="color:#15803d;font-weight:700;vertical-align:top;">Mobile no</td><td>: ${esc(s.mobile||'—')}</td></tr>
+                <tr><td style="color:#15803d;font-weight:700;vertical-align:top;">E-mail</td><td style="word-break:break-all;">: ${esc(s.email||user.email||'—')}</td></tr>
+                <tr><td style="color:#15803d;font-weight:700;vertical-align:top;">Address</td><td>: ${esc(addrFull||s.institution||'—')}</td></tr>
+                <tr><td style="color:#15803d;font-weight:700;vertical-align:top;">Valid up to</td><td>: <strong>${esc(fmtDate(s.expiry_date))}</strong></td></tr>
+              </table>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:0.72rem;font-weight:800;color:#0f172a;margin-bottom:6px;">ID No: <span style="font-family:monospace;">${esc(s.student_id)}</span></div>
+              <div style="width:94px;height:112px;border:2px solid #0d1b2a;border-radius:10px;overflow:hidden;background:#f1f5f9;display:flex;align-items:center;justify-content:center;margin-left:auto;">
+                ${photoUrl ? `<img src="${esc(photoUrl)}" alt="Photo" style="width:100%;height:100%;object-fit:cover;">` : `<i class="bi bi-person-fill text-secondary" style="font-size:3rem;"></i>`}
+              </div>
+              <div style="font-size:0.58rem;color:#15803d;font-weight:700;margin-top:4px;line-height:1.2;">Auto-generated through website</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 12px;border-top:1.5px solid #0d1b2a;font-size:0.62rem;font-weight:700;color:#0f172a;background:#fff;">
+            <span><i class="bi bi-envelope-fill"></i> aisu4india@gmail.com</span>
+            <span><i class="bi bi-twitter-x"></i> official_aisu</span>
+            <span><i class="bi bi-instagram"></i> aisu4india</span>
+            <span><i class="bi bi-telephone-fill"></i> +91 8074853717</span>
+          </div>
+        </div>` : `<div class="acct-card border-warning"><div class="fw-700 text-warning mb-1"><i class="bi bi-hourglass-split me-1"></i>Official E-ID Pending Approval</div><p class="small text-muted mb-0">Your official AISU Student E-ID Card (Front &amp; Back) will be generated automatically after Super Admin approval and Student ID allocation.</p></div>`;
+
+      const officialBack = isApproved ? `
+        <div id="official-student-eid-back" style="background:#fff;border:2px solid #0d1b2a;border-radius:12px;overflow:hidden;max-width:520px;box-shadow:0 8px 28px rgba(0,0,0,0.14);background-image:${wmBg};">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:2px solid #0d1b2a;background:#fff;">
+            <img src="imgnew/fiya-logo.webp" alt="FIYA" style="width:48px;height:48px;object-fit:contain;border-radius:50%;">
+            <div style="text-align:center;flex:1;padding:0 6px;">
+              <div style="color:#ff6f0f;font-weight:800;font-size:1.1rem;font-family:'Saira',sans-serif;line-height:1.1;">ALL INDIA STUDENTS UNION</div>
+              <div style="font-size:0.64rem;color:#1e293b;font-weight:600;">A Div. of Federation of Indian Youth Association</div>
+              <div style="font-size:0.6rem;color:#475569;">(Registered under Indian Trust Act, 1882)</div>
+            </div>
+            <img src="imgnew/aisulogo.jpg" alt="AISU" style="width:48px;height:48px;object-fit:contain;border-radius:50%;">
+          </div>
+          <div style="padding:10px 14px;font-size:0.68rem;line-height:1.4;color:#0f172a;">
+            <div style="text-align:center;font-weight:800;font-size:0.86rem;margin-bottom:3px;">About Us</div>
+            <p class="mb-2">The All India Student Union (AISU), a <strong>non-political and non-governmental organization</strong> operating as a division of the <strong>Federation of Indian Youth Association</strong>, registered under the <strong>Indian Trust Act, 1882</strong> (Reg No.: <strong>200/2022-23 dt 03-12-2022</strong> and NITI AYOG Registration No: <strong>BR/2023/0335557</strong>) dedicated to <strong>student welfare and student rights</strong>.</p>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><div class="fw-800 text-center">Our Vision: Empowering the voice of Students</div><div>We nurture a generation of confident, engaged, and socially responsible individuals who contribute to India's progress.</div></div>
+              <div class="col-6"><div class="fw-800 text-center">Our Mission</div><div>Empowering Indian students through activism and fostering a culture of positive change and leadership.</div></div>
+              <div class="col-6"><div class="fw-800 text-center">Key Focus</div><div class="text-center fw-600">Student Empowerment, Activism for Change, Community Engagement.</div></div>
+              <div class="col-6"><div class="fw-800 text-center">Programs &amp; Activities</div><div class="text-center fw-600">Leadership Development, Social Impact Projects, Youth Empowerment Campaigns.</div></div>
+            </div>
+            <div style="color:#dc2626;font-weight:800;text-align:center;font-size:0.66rem;margin:6px 0;">The ID will be valid as per valid date upon id and may expire immediately in case of termination or resignation.</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;text-align:center;font-size:0.64rem;">
+              <div><div style="font-weight:800;color:#15803d;">Auto-generated through website</div><div>AISU Student Member E-ID</div></div>
+              <div><div style="font-weight:800;">Date of Issue</div><div style="font-weight:800;">${esc(issueDt)}</div></div>
+              <div><div style="font-weight:800;color:#15803d;">Auto-generated through website</div><div>No physical signature required</div></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 12px;border-top:1.5px solid #0d1b2a;font-size:0.62rem;font-weight:700;color:#0f172a;background:#fff;">
+            <span><i class="bi bi-envelope-fill"></i> aisu4india@gmail.com</span>
+            <span><i class="bi bi-twitter-x"></i> official_aisu</span>
+            <span><i class="bi bi-instagram"></i> aisu4india</span>
+            <span><i class="bi bi-telephone-fill"></i> +91 8074853717</span>
+          </div>
+        </div>` : '';
+
+      tabWrap.innerHTML = `
+        <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="fw-700"><i class="bi bi-person-vcard-fill me-2" style="color:var(--primary);"></i>Official AISU Student Member E-ID Card</div>
+          ${isApproved ? `<button class="btn btn-sm fw-600" style="background:var(--primary);color:#fff;" onclick="printOfficialStudentEID()"><i class="bi bi-download me-1"></i>Download / Print E-ID</button>` : ''}
+        </div>
+        <div class="col-lg-6">${officialFront}</div>
+        <div class="col-lg-6">${officialBack || `<div class="acct-card h-100"><h6 class="fw-700 mb-3">Application &amp; Payment Status</h6><div class="small row g-2"><div class="col-6"><div class="acct-label">Membership Status</div><div>${pill(st)}</div></div><div class="col-6"><div class="acct-label">Payment Status</div><div>${pill(s.payment_status || 'pending')}</div></div><div class="col-6"><div class="acct-label">Email</div><div class="text-break">${esc(s.email || user.email)}</div></div><div class="col-6"><div class="acct-label">Mobile</div><div>${esc(s.mobile || '—')}</div></div></div></div>`}</div>`;
+    } else if (kind === 'primary' && json.data.member) {
+      const m = json.data.member;
+      const appSt = String(m.app_status || 'pending').toLowerCase();
+      statusEl.outerHTML = pill(appSt).replace('class="status-pill', 'id="mem-status" class="status-pill');
+      kpiMem.textContent = (m.member_id || appSt).toUpperCase();
+      body.innerHTML = `
+        <div class="row g-2">
+          <div class="col-6"><div class="acct-label">Member ID</div><div class="acct-value">${esc(m.member_id || 'Pending')}</div></div>
+          <div class="col-6"><div class="acct-label">Designation</div><div class="acct-value">${esc(m.designation || 'Primary Member')}</div></div>
+          <div class="col-6"><div class="acct-label">State</div><div class="acct-value">${esc(m.state || '—')}</div></div>
+          <div class="col-6"><div class="acct-label">Valid Until</div><div class="acct-value">${esc(fmtDate(m.expiry_date))}</div></div>
+        </div>
+        <div class="mt-2"><label class="btn btn-xs btn-outline-primary py-1 px-2 mb-0" style="font-size:.75rem;cursor:pointer;"><i class="bi bi-camera me-1"></i>${m.photo ? 'Update Photo' : 'Upload Photo'}<input type="file" accept="image/*" style="display:none" onchange="uploadSelfMemberPhoto(this)"></label></div>`;
+      tabWrap.innerHTML = `<div class="col-12"><div class="acct-card">${body.innerHTML}</div></div>`;
+    } else {
+      statusEl.outerHTML = pill('General User').replace('class="status-pill', 'id="mem-status" class="status-pill');
+      kpiMem.textContent = 'General User';
+      body.innerHTML = `
+        <p class="mb-2">Your account is currently a <strong>General User</strong> account.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="student-membership" class="btn btn-sm fw-600" style="background:var(--primary);color:#fff;">Student Membership</a>
+          <a href="primary-membership" class="btn btn-sm btn-outline-dark fw-600">Primary Membership</a>
+        </div>`;
+      tabWrap.innerHTML = `
+        <div class="col-md-6">
+          <div class="acct-card h-100 border-primary">
+            <span class="badge mb-2" style="background:#fff3e8;color:var(--primary);">For School &amp; College Students</span>
+            <h5 class="fw-700">Student Membership</h5>
+            <p class="small text-muted">Get an official AISU Student ID card, priority competition benefits, internship access, and verified certificates.</p>
+            <a href="student-membership" class="btn btn-sm fw-600" style="background:var(--primary);color:#fff;">Apply for Student Membership →</a>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="acct-card h-100">
+            <span class="badge bg-light text-dark mb-2">For Youth Leaders &amp; Volunteers</span>
+            <h5 class="fw-700">Primary Membership</h5>
+            <p class="small text-muted">Join the organizational structure across National, State, District, Mandal, or Institutional wings.</p>
+            <a href="primary-membership" class="btn btn-sm btn-outline-dark fw-600">Apply for Primary Membership →</a>
+          </div>
+        </div>`;
+    }
+  }
+
+  window.uploadSelfMemberPhoto = async function (inp) {
+    if (!inp?.files?.length) return;
+    const fd = new FormData(); fd.append('photo', inp.files[0]);
+    const r = await fetch(API + '/members/me/photo', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: fd });
+    const j = await r.json();
+    alert(j.success ? 'Your photograph has been updated!' : (j.message || 'Upload failed.'));
+    if (j.success) loadMembership();
+  };
+
+  let _myRegsCache = [];
+  async function loadRegistrations() {
+    const res = await fetch(API + '/events/my-registrations', { headers });
+    const json = await res.json();
+    const body = document.getElementById('reg-body');
+    const rows = json.success ? (json.data || []) : [];
+    _myRegsCache = rows;
+    document.getElementById('kpi-regs').textContent = String(rows.length);
+    if (!rows.length) return;
+
+    body.innerHTML = rows.map(r => {
+      const published = !!r.results_published;
+      const score = !published
+        ? ((r.quiz_submitted_at || r.submitted_at) ? '<span class="text-muted small">Awaiting Results</span>' : '—')
+        : ((r.quiz_score !== null && r.quiz_score !== undefined)
+          ? `${r.quiz_score}${r.quiz_time_taken_ms ? (' (' + (r.quiz_time_taken_ms / 1000).toFixed(3) + 's)') : ''}`
+          : ((r.score_percent === null || r.score_percent === undefined || r.score_percent === '') ? (r.eval_score ?? '—') : `${r.score ?? 0} (${r.score_percent}%)`));
+      const confirmed = (r.reg_status || 'confirmed') === 'confirmed';
+      const isQuizType = (r.comp_type === 'quiz' || r.comp_type === 'group_quiz');
+      // Use the server-computed effective window (includes creator/Super Admin time extensions).
+      const effectiveEndTs = r.window_end ? Date.parse(String(r.window_end).replace(' ', 'T')) : (r.end_datetime ? Date.parse(String(r.end_datetime).replace(' ', 'T')) : 0);
+      const deadlinePassed = effectiveEndTs > 0 && Date.now() > effectiveEndTs;
+      const wsTs = r.conduct_datetime ? Date.parse(String(r.conduct_datetime).replace(' ', 'T')) : 0;
+      const weTs = effectiveEndTs;
+      const notStarted = wsTs > 0 && Date.now() < wsTs;
+      const windowOpen = (r.window_open !== undefined) ? !!r.window_open : (!notStarted && !deadlinePassed);
+      const roomBtn = r.quiz_room_code ? `<a href="quiz-room?room=${encodeURIComponent(r.quiz_room_code)}" class="btn btn-xs btn-primary py-0 px-2 ms-1" style="font-size:.72rem;">Join Quiz Room</a>` : '';
+      const examBtn = (r.comp_type === 'quiz' && confirmed && !r.quiz_submitted_at && !r.quiz_disqualified)
+        ? (windowOpen
+          ? `<button class="btn btn-xs btn-success py-0 px-2 ms-1" style="font-size:.72rem;" onclick="startExamQuiz('${esc(r.comp_id)}')">Start Exam Quiz</button>`
+          : `<button class="btn btn-xs btn-secondary py-0 px-2 ms-1" style="font-size:.72rem;" disabled>${notStarted ? ('Starts ' + esc(fmtDate(r.conduct_datetime))) : 'Attempt window closed'}</button>`)
+        : (r.comp_type === 'quiz' && r.quiz_submitted_at ? `<span class="badge bg-success-subtle text-success border ms-1" style="font-size:.66rem;">Attempted</span>` : '');
+      const hasSub = !!(r.submission_file || r.submission_link || r.submission_desc || r.submitted_at);
+      const entryBtn = (!isQuizType && confirmed && !r.disqualified)
+        ? (hasSub
+          ? `<button class="btn btn-xs btn-outline-success py-0 px-2 ms-1" style="font-size:.72rem;" onclick="openSubmitEntryModal('${esc(r.comp_id)}')">${deadlinePassed || r.evaluated ? 'View Entry' : 'View / Edit Entry'}</button>`
+          : (windowOpen
+            ? `<button class="btn btn-xs btn-warning py-0 px-2 ms-1" style="font-size:.72rem;" onclick="openSubmitEntryModal('${esc(r.comp_id)}')">Submit Entry</button>`
+            : `<button class="btn btn-xs btn-secondary py-0 px-2 ms-1" style="font-size:.72rem;" disabled>${notStarted ? ('Opens ' + esc(fmtDate(r.conduct_datetime))) : 'Submission closed'}</button>`)) : '';
+      const subBadge = hasSub && !isQuizType ? `<span class="badge bg-success-subtle text-success border ms-1" style="font-size:.66rem;">Submitted</span>` : '';
+      let teamInfo = '';
+      if (r.is_team) {
+        const tst = r.team_status || 'approved';
+        const myTeamMembers = (r.team_members || []).map(m => m.registration_id).filter(Boolean);
+        const membersTxt = myTeamMembers.length ? (' · Members: ' + myTeamMembers.join(', ')) : '';
+        if (r.team_name) {
+          if (tst === 'pending_approval') {
+            teamInfo = `<div class="small mt-1"><span class="badge bg-warning text-dark">Team pending approval</span> Team: <strong>${esc(r.team_name)}</strong> <span class="text-muted">(${esc(r.team_id || '')}${membersTxt}) — waiting for event creator or Super Admin approval.</span></div>`;
+          } else {
+            teamInfo = `<div class="small text-muted mt-1">Team: <strong>${esc(r.team_name)}</strong> (${esc(tst)})${membersTxt}${hasSub ? ' · <em>Shared entry</em>' : ''}</div>`;
+          }
+        } else if (!r.team_formation_start && !r.team_formation_end) {
+          teamInfo = '<div class="small text-muted mt-1">Team-up date not set yet. The creator or Super Admin will make the teams.</div>';
+        } else if (r.team_formation_open && confirmed) {
+          teamInfo = `<div class="mt-1"><button class="btn btn-xs btn-outline-warning py-0 px-2" style="font-size:.72rem;" onclick="selfFormTeam('${esc(r.comp_id)}','${esc(r.registration_id || '')}')">Team Up</button> <span class="small text-muted">Open until ${esc(fmtDate(r.team_formation_end))}</span></div>`;
+        } else if (confirmed) {
+          const tfs = r.team_formation_start ? Date.parse(String(r.team_formation_start).replace(' ', 'T')) : 0;
+          const openNow = tfs > 0 && Date.now() < tfs;
+          teamInfo = `<div class="small text-muted mt-1"><i class="bi bi-people me-1"></i>${openNow ? ('Team-up opens ' + esc(fmtDate(r.team_formation_start))) : 'Team-up window closed'}</div>`;
+        }
+      }
+      const lbBtn = `<button class="btn btn-xs btn-outline-primary py-0 px-2 ms-1" style="font-size:.72rem;" onclick="viewCompLeaderboard('${esc(r.comp_id)}','${esc(r.registration_id||'')}','${esc((r.comp_title||r.comp_id).replace(/'/g,''))}')">Leaderboard</button>`;
+      const rankBadge = (published && (r.rank || r.result_rank)) ? `<span class="badge bg-warning text-dark ms-1">Rank #${esc(r.rank||r.result_rank)}</span>` : '';
+      const fmtDt = v => { if (!v) return 'To be announced'; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? String(v) : d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); };
+      const scheduleEndVal = r.window_end || r.end_datetime;
+      const scheduleTxt = (r.conduct_datetime || scheduleEndVal)
+        ? (r.conduct_datetime ? fmtDt(r.conduct_datetime) : 'To be announced') + (scheduleEndVal ? (' → ' + fmtDt(scheduleEndVal)) : '')
+        : 'To be announced';
+      // Live countdown target: time until quiz/event starts (if not started) or until window closes (if open).
+      let countdownTarget = 0, countdownLabel = '';
+      if (notStarted && wsTs > 0) { countdownTarget = wsTs; countdownLabel = 'Starts in'; }
+      else if (windowOpen && weTs > 0) { countdownTarget = weTs; countdownLabel = 'Closes in'; }
+      const countdownHtml = countdownTarget ? `<span class="reg-countdown small fw-700 ms-2" style="color:#dc2626;" data-target="${countdownTarget}" data-label="${countdownLabel}">${countdownLabel}: --</span>` : '';
+      const quizSched = `<div class="small mt-1" style="font-size:.72rem;color:#334155;"><i class="bi bi-calendar-event me-1"></i>${isQuizType ? 'Quiz schedule' : 'Event schedule'}: <strong>${esc(scheduleTxt)}</strong>${countdownHtml}</div>`;
+      const waLink = r.whatsapp_link ? `<div class="mt-1"><a href="${esc(r.whatsapp_link)}" target="_blank" rel="noopener" class="btn btn-xs btn-outline-success py-0 px-2" style="font-size:.72rem;"><i class="bi bi-whatsapp me-1"></i>Join Level-${esc(String(r.level || 1))} WhatsApp Group</a></div>` : '';
+      return `<tr>
+        <td><div class="fw-600">${esc(r.comp_title || r.comp_id)} <span class="badge bg-light text-muted border text-uppercase" style="font-size:.62rem;">${esc((r.comp_type||'').replace('_',' '))}</span></div>${quizSched}${waLink}<div class="mt-1">${roomBtn}${examBtn}${entryBtn}${subBadge}${lbBtn}${(r.can_edit_registration && (r.reg_status||'') !== 'cancelled') ? `<button class="btn btn-xs btn-outline-secondary py-0 px-2 ms-1" style="font-size:.72rem;" onclick="openEditRegModal('${esc(r.registration_id || '')}')">Edit</button>` : ''}</div>${(r.can_edit_registration && (r.reg_status||'') !== 'cancelled') ? `<div class="small text-muted mt-1" style="font-size:.68rem;"><i class="bi bi-clock me-1"></i>You can edit or cancel this registration until ${esc(fmtDate(r.registration_end))}.</div>` : ''}${teamInfo}</td>
+        <td>${esc(fmtDate(r.created_at))}${scheduleEndVal ? `<div class="small text-muted" style="font-size:.68rem;">Due: ${esc(fmtDate(scheduleEndVal))}</div>` : ''}</td>
+        <td>${Number(r.fee_amount || r.fee_paid || 0) ? '₹' + (r.fee_amount || r.fee_paid) : 'Free'}</td>
+        <td>${pill(r.disqualified || r.quiz_disqualified ? 'disqualified' : (r.reg_status || r.status || 'registered'))}${(r.disqualified || r.quiz_disqualified) ? `<div class="small text-danger mt-1" style="font-size:.7rem;max-width:220px;"><i class="bi bi-exclamation-triangle-fill me-1"></i>Violation: ${esc(r.disqualification_reason || 'Rule violation (contact the organiser for details)')}</div>` : ''}</td>
+        <td>${score}${rankBadge}</td>
+      </tr>`;
+    }).join('');
+    startRegCountdowns();
+  }
+
+  let _regCountdownTimer = null;
+  function startRegCountdowns() {
+    if (_regCountdownTimer) clearInterval(_regCountdownTimer);
+    const tick = () => {
+      document.querySelectorAll('.reg-countdown').forEach(el => {
+        const target = Number(el.dataset.target || 0);
+        const label = el.dataset.label || '';
+        if (!target) return;
+        const diff = target - Date.now();
+        if (diff <= 0) { el.textContent = label + ': 0s'; el.style.color = '#64748b'; return; }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        const parts = [];
+        if (d) parts.push(d + 'd');
+        if (h || d) parts.push(h + 'h');
+        if (m || h || d) parts.push(m + 'm');
+        parts.push(s + 's');
+        el.textContent = label + ': ' + parts.join(' ');
+      });
+    };
+    tick();
+    _regCountdownTimer = setInterval(tick, 1000);
+  }
+
+  window.openSubmitEntryModal = function (compId) {
+    const r = _myRegsCache.find(x => x.comp_id === compId);
+    if (!r) return;
+    document.getElementById('se-comp-id').value = compId;
+    document.getElementById('se-title').innerHTML = '<i class="bi bi-cloud-upload me-2" style="color:var(--primary);"></i>' + esc(r.comp_title || compId);
+    const effEnd = r.window_end || r.end_datetime;
+    const effEndTs = effEnd ? Date.parse(String(effEnd).replace(' ', 'T')) : 0;
+    const deadlinePassed = effEndTs > 0 && Date.now() > effEndTs;
+    const wsTs = r.conduct_datetime ? Date.parse(String(r.conduct_datetime).replace(' ', 'T')) : 0;
+    const notStarted = wsTs > 0 && Date.now() < wsTs;
+    const windowOpen = (r.window_open !== undefined) ? !!r.window_open : (!deadlinePassed && !notStarted);
+    const locked = !windowOpen || !!r.evaluated;
+    document.getElementById('se-meta').innerHTML = `<strong>Type:</strong> ${esc((r.comp_type||'').replace('_',' '))}${r.is_team ? ' (Team shared — any 1 teammate submits for all)' : ' (Individual)'}${effEnd ? ' · <strong>Deadline:</strong> ' + esc(effEnd) : ''}${locked ? ' <span class="badge bg-danger ms-1">Locked</span>' : ''}`;
+    const cur = document.getElementById('se-current');
+    if (r.submission_file || r.submission_link || r.submitted_at) {
+      cur.style.display = 'block';
+      const fileUrl = r.submission_file ? (API.replace(/\/api$/, '') + '/uploads/submissions/' + encodeURIComponent(r.submission_file)) : '';
+      cur.innerHTML = `<div class="p-2 rounded border bg-success-subtle small"><strong>Submitted:</strong> ${esc(r.submitted_at || 'Yes')}${fileUrl ? ` · <a href="${fileUrl}" target="_blank" class="fw-600">View Uploaded File</a>` : ''}${r.submission_link ? ` · <a href="${esc(r.submission_link)}" target="_blank" class="fw-600">Open Link</a>` : ''}</div>`;
+    } else { cur.style.display = 'none'; }
+    document.getElementById('se-file').value = '';
+    document.getElementById('se-link').value = r.submission_link || '';
+    document.getElementById('se-desc').value = r.submission_desc || '';
+    document.getElementById('se-msg').style.display = 'none';
+    ['se-file','se-link','se-desc','se-save-btn'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = locked; });
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('submitEntryModal')).show();
+  };
+
+  window.openEditRegModal = async function (regId) {
+    const r = (_myRegsCache || []).find(x => (x.registration_id || '') === regId);
+    if (!r) return;
+    document.getElementById('er-reg-id').value = regId;
+    document.getElementById('er-meta').innerHTML = `<strong>Registration ID:</strong> ${esc(r.event_reg_id || r.registration_id)} <span class="text-muted small">(one ID for all competitions in this event)</span> · <strong>Event:</strong> ${esc(r.event_title || r.event_id || '')}<br><strong>Current competition:</strong> ${esc(r.comp_title || r.comp_id)} (Level ${esc(r.level || '—')})`;
+    document.getElementById('er-state').value = r.state || '';
+    document.getElementById('er-inst').value = r.institution_name || '';
+    const msg = document.getElementById('er-msg'); msg.style.display = 'none';
+    const sel = document.getElementById('er-comp');
+    sel.innerHTML = '<option value="">Loading competitions…</option>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('editRegModal')).show();
+    try {
+      const res = await fetch(API + '/events/events/' + encodeURIComponent(r.event_id || ''), { headers, cache: 'no-store' }).then(x => x.json());
+      const ev = res.data || {};
+      const comps = ev.competitions || [];
+      const lvl = Number(r.level || 1);
+      const opts = comps.filter(c => c.comp_id === r.comp_id || ['upcoming', 'open'].includes(String(c.status || '')))
+        .map(c => `<option value="${esc(c.comp_id)}" ${c.comp_id === r.comp_id ? 'selected' : ''}>${esc(c.title || c.comp_id)} (${esc(String(c.comp_type || '').replace('_', ' '))})</option>`).join('');
+      sel.innerHTML = opts || '<option value="">No competitions available</option>';
+    } catch (e) {
+      sel.innerHTML = `<option value="${esc(r.comp_id)}">${esc(r.comp_title || r.comp_id)}</option>`;
+    }
+  };
+  window.saveEditRegistration = async function () {
+    const regId = document.getElementById('er-reg-id').value;
+    const msg = document.getElementById('er-msg');
+    const btn = document.getElementById('er-save-btn');
+    const body = {
+      comp_id: document.getElementById('er-comp').value,
+      level: (_myRegsCache.find(x => (x.registration_id || '') === regId) || {}).level || 1,
+      state: document.getElementById('er-state').value.trim(),
+      institution_name: document.getElementById('er-inst').value.trim(),
+    };
+    if (!body.comp_id) { msg.className = 'small mt-2 alert alert-danger py-2'; msg.textContent = 'Please select a competition.'; msg.style.display = 'block'; return; }
+    btn.disabled = true;
+    try {
+      const res = await fetch(API + '/events/events/registrations/' + encodeURIComponent(regId), {
+        method: 'PUT', headers, body: JSON.stringify(body)
+      }).then(x => x.json());
+      if (!res.success) throw new Error(res.message || 'Could not update registration.');
+      bootstrap.Modal.getInstance(document.getElementById('editRegModal'))?.hide();
+      alert('✅ ' + (res.message || 'Registration updated.'));
+      loadRegistrations();
+    } catch (e) {
+      msg.className = 'small mt-2 alert alert-danger py-2'; msg.textContent = e.message || 'Failed.'; msg.style.display = 'block';
+    } finally { btn.disabled = false; }
+  };
+  window.cancelMyRegistration = async function () {
+    const regId = document.getElementById('er-reg-id').value || (_editingRegId || '');
+    if (!regId) return;
+    if (!confirm('Cancel this registration? You can register again only if the registration window is still open.')) return;
+    const msg = document.getElementById('er-msg');
+    try {
+      const res = await fetch(API + '/events/events/registrations/' + encodeURIComponent(regId), { method: 'DELETE', headers }).then(x => x.json());
+      if (!res.success) throw new Error(res.message || 'Could not cancel registration.');
+      bootstrap.Modal.getInstance(document.getElementById('editRegModal'))?.hide();
+      alert('✅ ' + (res.message || 'Registration cancelled.'));
+      loadRegistrations();
+    } catch (e) {
+      msg.className = 'small mt-2 alert alert-danger py-2'; msg.textContent = e.message || 'Failed.'; msg.style.display = 'block';
+    }
+  };
+  window.submitCompEntry = async function () {
+    const compId = document.getElementById('se-comp-id').value;
+    const msg = document.getElementById('se-msg');
+    const btn = document.getElementById('se-save-btn');
+    const fd = new FormData();
+    const file = document.getElementById('se-file')?.files?.[0];
+    if (file) fd.append('submission_file', file);
+    fd.append('submission_link', document.getElementById('se-link').value.trim());
+    fd.append('submission_desc', document.getElementById('se-desc').value.trim());
+    btn.disabled = true; msg.style.display = 'none';
+    try {
+      const hdrs = Object.assign({}, headers); delete hdrs['Content-Type'];
+      const res = await fetch(API + '/events/competitions/' + encodeURIComponent(compId) + '/submit-entry', { method: 'POST', headers: hdrs, body: fd });
+      const j = await res.json();
+      if (!j.success) throw new Error(j.message || 'Submission failed.');
+      bootstrap.Modal.getInstance(document.getElementById('submitEntryModal'))?.hide();
+      alert('✅ ' + (j.message || 'Entry submitted!'));
+      loadRegistrations();
+    } catch (e) {
+      msg.className = 'small mt-2 alert alert-danger py-2';
+      msg.textContent = e.message || 'Failed to submit.';
+      msg.style.display = 'block';
+    } finally { btn.disabled = false; }
+  };
+
+  async function viewCompLeaderboard(compId, myRegId, title) {
+    let modalEl = document.getElementById('compLbModal');
+    if (!modalEl) {
+      const div = document.createElement('div');
+      div.innerHTML = `<div class="modal fade" id="compLbModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><div class="modal-header" style="background:var(--dark);color:#fff;"><h6 class="modal-title fw-700" id="compLbTitle">Leaderboard</h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="compLbBody">Loading...</div></div></div></div>`;
+      document.body.appendChild(div.firstChild);
+      modalEl = document.getElementById('compLbModal');
+    }
+    document.getElementById('compLbTitle').textContent = 'Leaderboard: ' + (title || compId);
+    const bodyEl = document.getElementById('compLbBody');
+    bodyEl.innerHTML = '<div class="text-center py-3 text-muted">Loading leaderboard...</div>';
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    try {
+      const r = await fetch(API + '/events/competitions/' + encodeURIComponent(compId) + '/leaderboard', { headers });
+      const j = await r.json();
+      const rows = j?.data?.leaderboard || [];
+      if (!rows.length) { bodyEl.innerHTML = '<div class="text-muted text-center py-3">Leaderboard not published yet.</div>'; return; }
+      const myIdx = rows.findIndex(x => x.registration_id === myRegId);
+      const myBanner = myIdx >= 0 ? `<div class="alert alert-info py-2 small mb-3"><strong>Your Rank:</strong> #${myIdx + 1} · <strong>Score:</strong> ${rows[myIdx].score ?? rows[myIdx].quiz_score ?? rows[myIdx].eval_score ?? '—'}</div>` : '';
+      bodyEl.innerHTML = myBanner + `<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Rank</th><th>Participant</th><th>Institution</th><th>Score</th></tr></thead><tbody>${rows.map((x,i)=>`<tr class="${x.registration_id===myRegId?'table-warning fw-700':''}"><td>#${i+1}</td><td>${esc(x.team_name || x.participant_name || x.registration_id)}</td><td>${esc(x.institution_name||'—')}</td><td><strong>${x.score ?? x.quiz_score ?? x.eval_score ?? '—'}</strong></td></tr>`).join('')}</tbody></table></div>`;
+    } catch { bodyEl.innerHTML = '<div class="text-danger py-3">Could not load leaderboard.</div>'; }
+  }
+  window.viewCompLeaderboard = viewCompLeaderboard;
+
+  window.selfFormTeam = async function (compId, myRegId) {
+    let modalEl = document.getElementById('teamUpModal');
+    if (!modalEl) {
+      const div = document.createElement('div');
+      div.innerHTML = `<div class="modal fade" id="teamUpModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h6 class="modal-title fw-700" id="teamUpTitle">Team Up</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="teamUpBody">Loading...</div></div></div></div>`;
+      document.body.appendChild(div.firstChild);
+      modalEl = document.getElementById('teamUpModal');
+    }
+    document.getElementById('teamUpTitle').textContent = 'Team Up';
+    const bodyEl = document.getElementById('teamUpBody');
+    bodyEl.innerHTML = '<div class="text-center py-3 text-muted">Loading team-up details...</div>';
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    try {
+      const qs = myRegId ? ('?registration_id=' + encodeURIComponent(myRegId)) : '';
+      const r = await fetch(API + '/events/competitions/' + encodeURIComponent(compId) + '/team-candidates' + qs, { headers });
+      const j = await r.json();
+      if (!j.success) { bodyEl.innerHTML = `<div class="alert alert-warning small">${esc(j.message || 'Team-up is not available now.')}</div>`; return; }
+      const d = j.data;
+      document.getElementById('teamUpTitle').textContent = 'Team Up: ' + (d.title || compId);
+      if (!d.open) {
+        bodyEl.innerHTML = `<div class="alert alert-info small"><i class="bi bi-clock me-1"></i>${esc(d.reason || 'Team-up is not open now.')}</div>`;
+        return;
+      }
+      const others = (d.candidates || []).filter(c => c.registration_id !== d.my_registration_id);
+      bodyEl.innerHTML = `<div class="alert alert-light border small">Team size: <strong>${d.team_size_min}–${d.team_size_max}</strong> members. Only confirmed registered participants of this competition can join. Team-up closes at <strong>${esc(fmtDate(d.team_formation_end))}</strong>. After you submit, the event creator or Super Admin must approve the team.</div>
+        <div class="mb-2"><label class="form-label small fw-600">Team / Group Name *</label><input type="text" class="form-control form-control-sm" id="tu-name" value="${esc(d.my_team_name || '')}" placeholder="Unique team name"></div>
+        <div class="small fw-600 mb-1">Your Event Registration ID (for this competition) *</div>
+        <div class="mb-2"><input type="text" class="form-control form-control-sm" id="tu-reg-id" value="${esc(d.my_registration_id || '')}" readonly><div class="small text-muted mt-1">Team-up is possible only with your registration ID for this competition.</div></div>
+        <div class="small fw-600 mb-1">Select Teammates (${others.length} available)</div>
+        <div class="border rounded p-2" style="max-height:240px;overflow:auto;">${others.length ? others.map(c => `<label class="d-flex gap-2 align-items-start border-bottom py-1 small"><input type="checkbox" class="tu-member form-check-input mt-1" value="${esc(c.registration_id)}"><span><strong>${esc(c.participant_name || c.registration_id)}</strong> <code>${esc(c.registration_id)}</code><br><span class="text-muted">${esc(c.institution_name || '')}${c.team_status === 'pending_approval' ? ' · Pending team request' : ''}</span></span></label>`).join('') : '<div class="text-muted small">No other eligible participants yet.</div>'}</div>
+        <div id="tu-msg" class="small mt-2" style="display:none;"></div>
+        <div class="mt-3 text-end"><button type="button" class="btn btn-sm btn-primary" id="tu-submit" onclick="submitTeamUp('${esc(compId)}', ${d.team_size_max || 5})">Submit Team for Approval</button></div>`;
+    } catch { bodyEl.innerHTML = '<div class="alert alert-danger small">Could not load team-up details.</div>'; }
+  };
+  window.submitTeamUp = async function (compId, maxSize) {
+    const name = (document.getElementById('tu-name')?.value || '').trim();
+    const regId = (document.getElementById('tu-reg-id')?.value || '').trim();
+    const ids = Array.from(document.querySelectorAll('.tu-member:checked')).map(x => x.value);
+    const msg = document.getElementById('tu-msg');
+    if (!regId) { msg.className = 'small mt-2 alert alert-danger py-1'; msg.textContent = 'Your event registration ID for this competition is required.'; msg.style.display = 'block'; return; }
+    if (!name) { msg.className = 'small mt-2 alert alert-danger py-1'; msg.textContent = 'Enter a team name.'; msg.style.display = 'block'; return; }
+    if (ids.length + 1 > maxSize) { msg.className = 'small mt-2 alert alert-danger py-1'; msg.textContent = 'Team size cannot exceed ' + maxSize + ' members.'; msg.style.display = 'block'; return; }
+    const btn = document.getElementById('tu-submit'); if (btn) btn.disabled = true;
+    const res = await fetch(API + '/events/competitions/' + encodeURIComponent(compId) + '/self-team', { method: 'POST', headers, body: JSON.stringify({ registration_id: regId, team_name: name, member_reg_ids: ids }) });
+    const j = await res.json();
+    if (j.success) {
+      bootstrap.Modal.getInstance(document.getElementById('teamUpModal'))?.hide();
+      alert(j.message || 'Team submitted for approval.');
+      loadRegistrations();
+    } else {
+      msg.className = 'small mt-2 alert alert-danger py-1'; msg.textContent = j.message || 'Could not submit team.'; msg.style.display = 'block';
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  async function loadPoints() {
+    const el = document.getElementById('points-body');
+    try {
+      const res = await fetch(API + '/account/points', { headers });
+      const j = await res.json();
+      if (!j.success) { el.textContent = j.message || 'Could not load points.'; return; }
+      const d = j.data;
+      document.getElementById('kpi-points').textContent = `${d.points} pts`;
+      const pct = d.next ? Math.min(100, Math.round(d.points / d.next.min * 100)) : 100;
+      const lb = Array.isArray(d.leaderboard) ? d.leaderboard : [];
+      const lbHtml = lb.length
+        ? `<div class="mt-3"><div class="fw-700 mb-2"><i class="bi bi-trophy-fill me-1" style="color:#f59e0b;"></i>Points &amp; Badges Leaderboard</div>` +
+          `<div class="table-responsive"><table class="table table-sm align-middle mb-0" style="font-size:.78rem;"><thead><tr><th>#</th><th>Member</th><th>Badge</th><th class="text-end">Points</th></tr></thead><tbody>` +
+          lb.map(x => `<tr${x.is_me ? ' style="background:#fff7ed;font-weight:700;"' : ''}><td>${x.rank}</td><td>${esc(x.name)}${x.is_me ? ' <span class="badge bg-warning text-dark">You</span>' : ''}<div class="text-muted" style="font-size:.68rem;">${esc(x.designation || x.role || '')}</div></td><td><span class="status-pill ${x.badge && x.badge.key !== 'none' ? 'st-active' : 'st-muted'}">${esc((x.badge && x.badge.label) || 'No badge')}</span></td><td class="text-end">${x.points} pts</td></tr>`).join('') +
+          `</tbody></table></div>${d.my_rank ? `<div class="small text-muted mt-1">Your rank: <strong>#${d.my_rank}</strong></div>` : ''}</div>`
+        : '<div class="mt-3 small text-muted">Leaderboard will appear as members earn points.</div>';
+      el.innerHTML = `
+        <div class="d-flex align-items-baseline gap-2 mb-2">
+          <div style="font-size:2rem;font-weight:800;color:var(--primary);line-height:1;">${d.points}</div>
+          <div class="text-muted small">points</div>
+          <span class="ms-auto status-pill ${d.badge.key === 'none' ? 'st-muted' : 'st-active'}">${esc(d.badge.label)}</span>
+        </div>
+        ${d.next ? `<div class="progress" style="height:8px;"><div class="progress-bar" style="width:${pct}%;background:var(--primary);"></div></div><div class="small text-muted mt-1">${d.to_next} more point(s) to ${esc(d.next.label)}</div>` : '<div class="small text-muted">Top tier reached.</div>'}
+        <div class="small text-muted mt-2">Earn points from competition participation, certificates and Share &amp; Earn referrals (10 points per referral, +25 when payment is verified).</div>
+        ${lbHtml}`;
+    } catch { el.textContent = 'Could not load points.'; }
+  }
+
+  function uploadsUrl(name) {
+    if (!name) return '';
+    if (/^https?:\/\//.test(name)) return name;
+    return API.replace(/\/api$/, '') + '/uploads/winners/' + encodeURIComponent(name);
+  }
+  async function loadAwards() {
+    const el = document.getElementById('awards-body');
+    try {
+      const res = await fetch(API + '/awards/mine', { headers });
+      const j = await res.json();
+      const rows = (j && j.data) || [];
+      if (!rows.length) { el.innerHTML = '<span class="text-muted">No wins recorded yet. Your entries will appear here once results are approved.</span>'; return; }
+      el.innerHTML = rows.map(a => {
+        const pub = !!a.results_published;
+        const badge = !pub ? 'Photo Requested' : (a.award_type === 'runner' ? 'Runner-up' : 'Winner');
+        const title = !pub ? 'Shortlisted for an Award (Details hidden until published)' : `${esc(a.comp_title || '')}${a.category ? ' · ' + esc(a.category) : ''}${a.team_name ? ' · Team: ' + esc(a.team_name) : ''}`;
+        return `<div class="d-flex justify-content-between align-items-center border-bottom py-2 gap-3">
+          <div><span class="status-pill st-active">${badge}</span> <span class="ms-2 fw-600">${title}</span><div class="text-muted" style="font-size:.78rem;">${!pub ? ('Updated ' + esc(fmtDate(a.declared_at))) : ('Place #' + a.position + ' · ' + esc(fmtDate(a.declared_at)))}</div></div>
+          <div>${a.has_photo ? `<a href="${uploadsUrl(a.photo)}" target="_blank" class="small" style="color:var(--primary);">View photo</a>` : `<label class="btn btn-sm mb-0" style="background:var(--primary);color:#fff;">Upload photo<input type="file" accept="image/*" style="display:none" onchange="uploadAward('${a.id}', this)"></label>`}</div>
+        </div>`;
+      }).join('');
+    } catch { el.textContent = 'Could not load wins.'; }
+  }
+  window.uploadAward = async function (id, input) {
+    if (!id || !input.files.length) return;
+    const fd = new FormData(); fd.append('photo', input.files[0]);
+    const res = await fetch(API + '/awards/' + encodeURIComponent(id) + '/photo', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: fd });
+    const j = await res.json();
+    alert(j.success ? 'Thank you — your photograph is uploaded.' : (j.message || 'Could not upload photo.'));
+    if (j.success) loadAwards();
+  };
+
+  async function loadAvailableEvents() {
+    const el = document.getElementById('avail-events-body');
+    if (!el) return;
+    try {
+      const res = await fetch(API + '/events?status=approved&public=1');
+      const j = await res.json();
+      const evs = (j && j.data) || [];
+      if (!evs.length) { el.innerHTML = '<div class="col-12 text-muted">No active events right now.</div>'; return; }
+      const nowMs = Date.now();
+      el.innerHTML = evs.slice(0, 6).map(ev => {
+        const regEnd = ev.registration_end ? Date.parse(ev.registration_end) : 0;
+        const isClosed = (ev.status || '').toLowerCase() === 'closed' || (regEnd > 0 && regEnd < nowMs);
+        const eid = ev.event_id || ev.event_code || ev._id;
+        const logoHtml = ev.logo
+          ? `<img src="/backend-php/uploads/gallery/${encodeURIComponent(ev.logo)}" alt="${esc(ev.title || ev.event_name || 'Event')}" class="rounded border flex-shrink-0" style="width:42px;height:42px;object-fit:cover;">`
+          : `<div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" style="width:42px;height:42px;background:#fff3e8;color:var(--primary);border:1px solid #ffd8b8;"><i class="bi bi-trophy-fill"></i></div>`;
+        const actionBtn = isClosed
+          ? `<a href="results?event=${encodeURIComponent(eid)}" class="btn btn-xs btn-sm py-1 px-2 btn-outline-secondary" style="font-size:.75rem;">Closed · Results →</a>`
+          : `<a href="competition?event=${encodeURIComponent(eid)}" class="btn btn-xs btn-sm py-1 px-2" style="background:var(--primary);color:#fff;font-size:.75rem;">Apply / Register</a>`;
+        return `<div class="col-md-4"><div class="p-3 rounded border h-100 d-flex flex-column justify-content-between bg-light-subtle">
+          <div class="d-flex align-items-start gap-2">${logoHtml}<div><div class="fw-700 text-dark">${esc(ev.title || ev.event_name)}</div><div class="text-muted mt-1" style="font-size:.78rem;">${esc((ev.description || '').slice(0, 90))}${(ev.description||'').length>90?'…':''}</div></div></div>
+          <div class="mt-2 d-flex justify-content-between align-items-center"><span class="badge ${isClosed?'bg-secondary':'bg-light text-dark border'}">${isClosed ? 'Closed' : (Number(ev.is_free??1)?'Free':'Paid ₹'+(ev.fee_amount||0))}</span>${actionBtn}</div>
+        </div></div>`;
+      }).join('');
+    } catch { el.innerHTML = '<div class="col-12 text-muted">Could not load events.</div>'; }
+  }
+
+  async function loadMyCerts() {
+    const cBody = document.getElementById('cert-body');
+    if (!cBody) return;
+    try {
+      const r = await fetch(API + '/certs/mine', { headers });
+      const j = await r.json();
+      if (!j.success) throw new Error(j.message || 'Could not load certificates.');
+      const rows = j.data || [];
+      document.getElementById('kpi-certs').textContent = String(rows.length);
+      if (!rows.length) { cBody.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-4">No certificates issued yet.</td></tr>'; return; }
+      cBody.innerHTML = rows.map(c => {
+        const downloadUrl = c.download_url ? (/^https?:\/\//i.test(c.download_url) ? c.download_url : (c.download_url.startsWith('/api/') ? API.replace(/\/api$/, '') + c.download_url : new URL(c.download_url, location.origin).href)) : '';
+        const dl = downloadUrl && /^https?:\/\//i.test(c.download_url)
+          ? `<a href="${esc(downloadUrl)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.75rem;">Download</a>`
+          : (downloadUrl ? `<button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 cert-file-btn" data-download-url="${esc(downloadUrl)}" data-cert-no="${esc(c.cert_number || 'certificate')}" style="font-size:.75rem;">Download</button>`
+                         : `<button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 cert-print-btn" data-cert-no="${esc(c.cert_number || '')}" data-program="${esc(c.program || c.event_name || '')}" data-cert-type="${esc(c.cert_type || 'Participation')}" data-issued="${esc(fmtDate(c.issued_at))}" style="font-size:.75rem;">Download / QR</button>`);
+        return `<tr><td><code>${esc(c.cert_number || '—')}</code></td><td>${esc(c.program || c.event_name || '—')}</td><td>${esc(c.cert_type || 'Participation')}</td><td>${esc(fmtDate(c.issued_at))}</td><td>${pill(c.status || 'valid')}</td><td>${dl}</td></tr>`;
+      }).join('');
+      cBody.querySelectorAll('.cert-print-btn').forEach(b => b.addEventListener('click', () => downloadCertPdf(b.dataset.certNo, b.dataset.program, b.dataset.certType, b.dataset.issued)));
+      cBody.querySelectorAll('.cert-file-btn').forEach(b => b.addEventListener('click', () => downloadCertFile(b)));
+    } catch { cBody.innerHTML = '<tr><td colspan="6" class="text-danger text-center py-4">Could not load certificates.</td></tr>'; }
+  }
+
+  async function downloadCertFile(button) {
+    button.disabled = true;
+    try {
+      const res = await fetch(button.dataset.downloadUrl, { headers });
+      if (!res.ok) throw new Error('Could not download certificate.');
+      const blobUrl = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a'); a.href = blobUrl; a.download = button.dataset.certNo;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (e) { alert(e.message || 'Download failed.'); } finally { button.disabled = false; }
+  }
+
+  window.downloadCertPdf = function (certNo, program, certType, issuedDate) {
+    const verifyUrl = location.origin + '/cert-verify?id=' + encodeURIComponent(certNo);
+    const qrImg = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' + encodeURIComponent(verifyUrl);
+    const w = window.open('', '_blank', 'width=900,height=650');
+    if (!w) { alert('Please allow popups to download/print your certificate.'); return; }
+    w.document.write(`<!DOCTYPE html><html><head><title>Certificate ${esc(certNo)}</title><style>body{font-family:Georgia,serif;background:#f8fafc;padding:30px;text-align:center;}.cert{max-width:800px;margin:0 auto;background:#fff;border:10px double #ea580c;padding:42px;}.name{font-size:30px;font-weight:bold;color:#ea580c;margin:18px 0;border-bottom:2px solid #cbd5e1;display:inline-block;padding:0 24px 6px;}.meta{margin-top:28px;display:flex;justify-content:space-between;align-items:center;font-family:Arial,sans-serif;font-size:12px;color:#475569;}@media print{.no-print{display:none;}}</style></head><body><div class="cert"><div style="color:#ea580c;font-weight:bold;">ALL INDIA STUDENTS UNION (AISU)</div><h1>CERTIFICATE</h1><div>${esc(certType)}</div><p style="margin-top:24px;">This is proudly presented to</p><div class="name">${esc(user.name || 'Participant')}</div><p>for <strong>${esc(program || 'AISU Official Programme')}</strong></p><div class="meta"><div style="text-align:left;"><strong>Certificate No:</strong> ${esc(certNo)}<br><strong>Issued:</strong> ${esc(issuedDate)}</div><div><img src="${qrImg}" alt="QR" style="width:96px;height:96px;"></div></div></div><div class="no-print" style="margin-top:18px;"><button onclick="window.print()">Print / Save PDF</button></div>
+</body></html>`);
+    w.document.close();
+  };
+
+  function normHist(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === 'string' && raw.trim()) { try { const j = JSON.parse(raw); return Array.isArray(j) ? j : []; } catch (e) { return []; } }
+    return [];
+  }
+  function histTime(v) {
+    if (!v) return '';
+    const d = new Date(String(v).replace(' ', 'T'));
+    return isNaN(d) ? String(v) : d.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+  function histBlock(items) {
+    if (!items.length) return '';
+    return '<div class="mt-2 ps-2" style="border-left:2px solid #e2e8f0;">' + items.map(h => {
+      const st = h.status ? pill(h.status) : '';
+      const note = h.note ? `<div style="font-size:.76rem;color:#0f172a;">${esc(h.note)}</div>` : '';
+      const meta = [h.by ? ('By ' + h.by) : '', h.at ? histTime(h.at) : ''].filter(Boolean).join(' · ');
+      return `<div class="mb-1">${st}${note}<div class="text-muted" style="font-size:.7rem;">${esc(meta)}</div></div>`;
+    }).join('') + '</div>';
+  }
+  async function loadMySubmissions() {
+    const cEl = document.getElementById('my-complaints-body');
+    const iEl = document.getElementById('my-icell-body');
+    const intEl = document.getElementById('my-internships-body');
+    try {
+      const r = await fetch(API + '/complaints/mine', { headers });
+      const j = await r.json();
+      const rows = (j.success && j.data) || [];
+      cEl.innerHTML = rows.length ? rows.map(c => {
+        const hist = [{ status: 'submitted', note: 'Complaint submitted', at: c.created_at }];
+        normHist(c.updates).forEach(u => hist.push({ status: u.status || '', note: u.action || '', by: u.updater || u.level || '', at: u.timestamp || '' }));
+        if (c.resolution) hist.push({ status: '', note: 'Resolution: ' + c.resolution, by: '', at: '' });
+        return `<div class="border-bottom py-2"><div class="d-flex justify-content-between gap-2"><div><div class="fw-600 text-dark">${esc(c.category || 'Complaint')}</div><div class="text-muted" style="font-size:.75rem;">${c.subject ? esc(c.subject) + ' · ' : ''}Ref: ${esc(c.complaint_id || c._id)} · ${esc(fmtDate(c.created_at))}</div></div>${pill(c.status || 'open')}</div>${histBlock(hist)}</div>`;
+      }).join('') : '<span class="text-muted">No complaints filed yet.</span>';
+    } catch { cEl.textContent = 'Could not load complaints.'; }
+    try {
+      const r = await fetch(API + '/icell/my-proposals', { headers });
+      const j = await r.json();
+      const rows = (j && j.data) || [];
+      iEl.innerHTML = rows.length ? rows.map(p => {
+        const hist = normHist(p.status_history);
+        if (!hist.length) hist.push({ status: p.status || 'submitted', note: 'Proposal submitted', at: p.created_at });
+        return `<div class="border-bottom py-2"><div class="d-flex justify-content-between gap-2"><div><div class="fw-600 text-dark">${esc(p.title || p.idea_title || 'Proposal')}</div><div class="text-muted" style="font-size:.75rem;">${esc(p.proposal_id || p.ref_number || p._id)} · ${esc(fmtDate(p.created_at))}</div></div>${pill(p.status || 'pending')}</div>${histBlock(hist)}</div>`;
+      }).join('') : '<span class="text-muted">No ICell proposals submitted yet.</span>';
+    } catch { iEl.textContent = 'No proposals found.'; }
+    if (intEl) {
+      try {
+        const r = await fetch(API + '/internship/mine', { headers });
+        const j = await r.json();
+        const rows = (j && j.success && j.data) || [];
+        intEl.innerHTML = rows.length ? rows.map(it => {
+          const hist = normHist(it.status_history);
+          if (!hist.length) hist.push({ status: it.status || 'pending', note: 'Application submitted', at: it.created_at });
+          const title = it.program_title || it.domain || 'Internship Application';
+          const ref = it.registration_number || it._id || '';
+          return `<div class="border-bottom py-2"><div class="d-flex justify-content-between gap-2"><div><div class="fw-600 text-dark">${esc(title)}</div><div class="text-muted" style="font-size:.75rem;">Ref: ${esc(ref)} · ${esc(fmtDate(it.created_at))}</div></div>${pill(it.status || 'pending')}</div>${histBlock(hist)}</div>`;
+        }).join('') : '<span class="text-muted">No internship applications yet.</span>';
+      } catch { intEl.textContent = 'Could not load internship applications.'; }
+    }
+  }
+
+  async function loadNotifications() {
+    const el = document.getElementById('notif-body');
+    if (!el) return;
+    try {
+      const res = await fetch(API + '/account/notifications', { headers });
+      const j = await res.json();
+      const rows = (j?.data?.items) || [];
+      const unread = Number(j?.data?.unread || 0);
+      if (!rows.length) { el.innerHTML = '<span class="text-muted">No notifications yet.</span>'; return; }
+      el.innerHTML = (unread > 0 ? `<div class="d-flex justify-content-end mb-2"><button class="btn btn-sm btn-outline-secondary" onclick="markAllNotifsRead()">Mark all as read (${unread})</button></div>` : '') +
+        rows.map(n => `<div class="border-bottom py-2 d-flex justify-content-between align-items-start gap-2"><div><div class="${n.read ? 'text-muted' : 'fw-700'}">${esc(n.title)}</div><div class="text-muted small">${esc(n.body)}</div><div class="text-muted" style="font-size:.72rem;">${esc(fmtDate(n.created_at))}</div></div>${n.read ? '<span class="badge bg-light text-dark border">Read</span>' : `<button class="btn btn-sm btn-outline-primary" onclick="markNotifRead('${esc(n.id)}')">Mark as read</button>`}</div>`).join('');
+    } catch { if (el) el.textContent = 'Could not load notifications.'; }
+  }
+  window.markNotifRead = async function (id) {
+    await fetch(API + '/account/notifications/read', { method: 'POST', headers, body: JSON.stringify({ ids: [id] }) }).catch(() => {});
+    await loadNotifications();
+    if (window.AISUNotifications) window.AISUNotifications.refresh();
+  };
+  window.markAllNotifsRead = async function () {
+    await fetch(API + '/account/notifications/read', { method: 'POST', headers, body: '{}' }).catch(() => {});
+    await loadNotifications();
+    if (window.AISUNotifications) window.AISUNotifications.refresh();
+  };
+  window.addEventListener('aisu-notifications-updated', function () { try { loadNotifications(); } catch (e) {} });
+
+  window.saveNotifPref = async function () {
+    const pref = document.getElementById('notif-pref-select')?.value || 'email';
+    const r = await fetch(API + '/account/notification-preference', { method: 'POST', headers, body: JSON.stringify({ notification_preference: pref }) });
+    const j = await r.json();
+    alert(j.success ? 'Notification preference saved.' : (j.message || 'Failed to save.'));
+  };
+  fetch(API + '/account/notification-preference', { headers }).then(r => r.json()).then(j => {
+    const sel = document.getElementById('notif-pref-select');
+    if (j.success && j.data && sel) {
+      const waOn = !!j.data.whatsapp_enabled, smsOn = !!j.data.sms_enabled;
+      const waOpt = sel.querySelector('option[value="whatsapp"]'), smsOpt = sel.querySelector('option[value="sms"]'), bothOpt = sel.querySelector('option[value="whatsapp_sms"]');
+      if (waOpt) { waOpt.disabled = !waOn; if (!waOn) waOpt.textContent = 'Email + WhatsApp (Not Enabled)'; }
+      if (smsOpt) { smsOpt.disabled = !smsOn; if (!smsOn) smsOpt.textContent = 'Email + Normal SMS (Not Enabled)'; }
+      if (bothOpt) { bothOpt.disabled = !(waOn && smsOn); if (!(waOn && smsOn)) bothOpt.textContent = 'Email + WhatsApp + SMS (Not Enabled)'; }
+      const cur = j.data.notification_preference || 'email';
+      const curOpt = sel.querySelector('option[value="' + cur + '"]');
+      sel.value = (curOpt && !curOpt.disabled) ? cur : 'email';
+    }
+  }).catch(() => {});
+
+  window.updateMyPassword = async function () {
+    const cur = document.getElementById('sec-cur-pwd').value;
+    const nw = document.getElementById('sec-new-pwd').value;
+    if (!cur || nw.length < 8) { showToast('Current password & min 8-char new password required.', 'error'); return; }
+    const r = await fetch(API + '/auth/change-password', { method: 'POST', headers, body: JSON.stringify({ current_password: cur, new_password: nw }) });
+    const j = await r.json();
+    if (j.success) {
+      document.getElementById('sec-cur-pwd').value = '';
+      document.getElementById('sec-new-pwd').value = '';
+      user.must_change_password = false;
+      localStorage.setItem('aisu_user', JSON.stringify(user));
+      alert('Password updated successfully!');
+    } else showToast(j.message || 'Could not update password.', 'error');
+  };
+
+  let _eqState = null;
+  function sendProcEvent(eventType, inactiveMs = 0, screenshotData = '') {
+    if (!_eqState) return;
+    fetch(API + '/events/competitions/' + encodeURIComponent(_eqState.compId) + '/proctoring-event', {
+      method: 'POST', headers,
+      body: JSON.stringify({ event_type: eventType, inactive_ms: Math.round(inactiveMs || 0), screenshot_data: screenshotData, client_ts: new Date().toISOString() })
+    }).catch(() => {});
+  }
+  function captureConsentSnapshot() {
+    if (!_eqState || !_eqState.camStream) return '';
+    try {
+      const v = _eqState.camVideo;
+      if (!v || v.readyState < 2) return '';
+      const c = document.createElement('canvas'); c.width = 320; c.height = 240;
+      c.getContext('2d').drawImage(v, 0, 0, 320, 240);
+      return c.toDataURL('image/jpeg', 0.65);
+    } catch { return ''; }
+  }
+  function stopEqProctoring() {
+    document.removeEventListener('visibilitychange', onEqVisChange);
+    window.removeEventListener('blur', onEqBlur);
+    window.removeEventListener('focus', onEqFocus);
+    document.removeEventListener('fullscreenchange', onEqFsChange);
+    document.removeEventListener('copy', onEqCopy);
+    document.removeEventListener('contextmenu', onEqCtx);
+    if (_eqState?.camStream) { _eqState.camStream.getTracks().forEach(t => t.stop()); }
+  }
+  function onEqVisChange() {
+    if (!_eqState) return;
+    if (document.hidden) {
+      _eqState.tabSwitches++;
+      _eqState.hiddenAt = Date.now();
+      const badge = document.getElementById('eq-tabs');
+      if (badge) badge.textContent = 'Tabs: ' + _eqState.tabSwitches;
+      sendProcEvent('tab_switch', 0, captureConsentSnapshot());
+      if (_eqState.maxTabs > 0 && _eqState.tabSwitches >= _eqState.maxTabs && !_eqState.submitting) {
+        // Reaching the tab-switch limit given at event creation auto-submits the exam with the answers attempted so far.
+        showToast(`Tab switch limit reached (${_eqState.tabSwitches}/${_eqState.maxTabs}). Submitting your exam now...`, 'danger');
+        try { submitExamQuiz(true, 'Tab switch limit reached'); } catch (e) {}
+      }
+    } else if (_eqState.hiddenAt) {
+      const dur = Math.max(0, Date.now() - _eqState.hiddenAt);
+      _eqState.inactiveMs += dur; _eqState.hiddenAt = 0;
+      sendProcEvent('focus', dur);
+    }
+  }
+  function onEqBlur() { if (_eqState && !_eqState.blurAt) { _eqState.blurAt = Date.now(); sendProcEvent('blur', 0); } }
+  function onEqFocus() {
+    if (_eqState && _eqState.blurAt) {
+      const dur = Math.max(0, Date.now() - _eqState.blurAt);
+      _eqState.inactiveMs += dur; _eqState.blurAt = 0;
+      sendProcEvent('focus', dur);
+    }
+  }
+  function onEqFsChange() { if (_eqState && !document.fullscreenElement) sendProcEvent('fullscreen_exit', 0, captureConsentSnapshot()); }
+  function onEqCopy() { if (_eqState) sendProcEvent('copy_attempt', 0); }
+  function onEqCtx(e) { if (_eqState) { e.preventDefault(); sendProcEvent('context_menu', 0); } }
+
+  function showExamOverlay() {
+    const el = document.getElementById('examQuizModal');
+    if (!el) return;
+    el.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    try {
+      const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+  function hideExamOverlay() {
+    const el = document.getElementById('examQuizModal');
+    if (el) el.style.display = 'none';
+    document.body.style.overflow = '';
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    } catch (e) {}
+  }
+  window.startExamQuiz = async function (compId) {
+    const res = await fetch(API + '/events/competitions/' + encodeURIComponent(compId) + '/start-quiz', { method: 'POST', headers });
+    const j = await res.json();
+    if (!j.success) { showToast(j.message || 'Could not start quiz.', 'error'); return; }
+    const d = j.data;
+    if (!d.questions || !d.questions.length) { showToast('No questions configured for this quiz yet.', 'error'); return; }
+    _eqState = { compId, startPerf: performance.now(), tabSwitches: 0, inactiveMs: 0, hiddenAt: 0, blurAt: 0, maxTabs: Number(d.max_tab_switches||3), timerId: null, answers: {}, camStream: null, camVideo: null };
+    if (d.camera_required && navigator.mediaDevices?.getUserMedia) {
+      const okCam = confirm('This quiz requests optional camera proctoring snapshots for anti-cheat review. Allow camera access?');
+      if (okCam) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+          const vid = document.createElement('video'); vid.srcObject = stream; vid.muted = true; await vid.play();
+          _eqState.camStream = stream; _eqState.camVideo = vid;
+        } catch { sendProcEvent('cam_denied', 0); }
+      } else { sendProcEvent('cam_denied', 0); }
+    }
+    document.getElementById('eq-title').textContent = d.title || 'Exam-Mode Quiz';
+    document.getElementById('eq-tabs').textContent = 'Tabs: 0';
+    const quizBody = document.getElementById('eq-body');
+    quizBody.innerHTML = `<div class="alert alert-light border small py-2 mb-3"><i class="bi bi-shield-check text-primary me-1"></i><strong>Proctoring Notice:</strong> Tab switches, window focus loss, fullscreen exits, and timer expiration are recorded for fair evaluation. Browser monitoring cannot detect external devices outside this browser.</div>` + d.questions.map((q, i) => `
+      <div class="p-3 mb-3 rounded border bg-light">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <div class="fw-600">Q${i + 1}. ${esc(q.question)}</div>
+          <span class="badge bg-secondary flex-shrink-0">${Number(q.marks || 1)} mark${Number(q.marks || 1) === 1 ? '' : 's'}</span>
+        </div>
+        ${(q.options || []).map((opt, oi) => `
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="eq_q_${esc(q.id)}" id="eq_${i}_${oi}" value="${esc(opt)}" data-question-id="${esc(q.id)}">
+            <label class="form-check-label small" for="eq_${i}_${oi}">${esc(opt)}</label>
+          </div>`).join('')}
+      </div>`).join('');
+    quizBody.querySelectorAll('input[type="radio"][data-question-id]').forEach(input => {
+      input.addEventListener('change', function () { if (_eqState) _eqState.answers[this.dataset.questionId] = this.value; });
+    });
+    document.addEventListener('visibilitychange', onEqVisChange);
+    window.addEventListener('blur', onEqBlur);
+    window.addEventListener('focus', onEqFocus);
+    document.addEventListener('fullscreenchange', onEqFsChange);
+    document.addEventListener('copy', onEqCopy);
+    document.addEventListener('contextmenu', onEqCtx);
+    let remSec = Number(d.server_remaining_sec ?? ((d.time_limit_minutes || 30) * 60));
+    const updTimer = () => {
+      const m = Math.floor(Math.max(0, remSec) / 60), s = Math.max(0, remSec) % 60;
+      const el = document.getElementById('eq-timer');
+      if (el) el.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      if (remSec <= 0) {
+        if (_eqState && !_eqState.submitting) { _eqState.submitting = true; submitExamQuiz(true, 'Time completed'); }
+        return;
+      }
+      remSec--;
+    };
+    updTimer();
+    _eqState.timerId = setInterval(updTimer, 1000);
+    showExamOverlay();
+  };
+  window.submitExamQuiz = async function (auto, autoReason) {
+    if (!_eqState || _eqState.submitting) return;
+    const st = _eqState;
+    st.submitting = true;
+    clearInterval(st.timerId);
+    stopEqProctoring();
+    _eqState = null;
+    const time_taken_ms = Math.max(0, Math.round(performance.now() - st.startPerf));
+    let j = { success: false, message: 'Could not save your answers. Please contact the organiser.' };
+    try {
+      const res = await fetch(API + '/events/competitions/' + encodeURIComponent(st.compId) + '/submit-quiz', {
+        method: 'POST', headers, keepalive: true,
+        body: JSON.stringify({ answers: st.answers, tab_switches: st.tabSwitches, time_taken_ms, inactive_time_ms: Math.round(st.inactiveMs || 0) })
+      });
+      j = await res.json();
+    } catch (e) {}
+    hideExamOverlay();
+    const pubScore = (j.data && j.data.results_published && j.data.score !== undefined) ? `\nScore: ${j.data.score}/${j.data.total}` : '';
+    const dqTxt = (j.data && j.data.disqualified) ? `\nDisqualified: ${j.data.disqualification_reason || 'Rule violation'}` : '';
+    alert((auto ? ((autoReason || 'Time up') + ' — auto-submitted! ') : '') + (j.message || '') + pubScore + dqTxt + (j.data ? `\nElapsed: ${((j.data.elapsed_time_ms||time_taken_ms)/1000).toFixed(1)}s | Active: ${((j.data.active_time_ms||0)/1000).toFixed(1)}s | Tab switches: ${st.tabSwitches}` : ''));
+    loadRegistrations();
+  };
+
+  window.printOfficialStudentEID = function () {
+    const f = document.getElementById('official-student-eid-front');
+    const b = document.getElementById('official-student-eid-back');
+    if (!f) { alert('Official E-ID card is not ready yet.'); return; }
+    const w = window.open('', '_blank', 'width=720,height=900');
+    if (!w) { window.print(); return; }
+    w.document.write('<html><head><title>AISU Student E-ID Card</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"><style>body{padding:24px;font-family:Inter,Arial,sans-serif;background:#fff;} .eid-wrap{display:flex;flex-direction:column;gap:22px;align-items:center;} @media print{body{padding:8px;} button{display:none;}}</style></head><body><div class="text-center mb-3"><button class="btn btn-sm btn-dark" onclick="window.print()">Print / Save as PDF</button></div><div class="eid-wrap">' + f.outerHTML + (b ? b.outerHTML : '') + '</div></body></html>');
+    w.document.close();
+  };
+
+  async function loadAiRecommendations() {
+    const el = document.getElementById('ai-rec-body');
+    if (!el) return;
+    try {
+      const r = await fetch(API + '/ai/recommendations', { headers }).then(x => x.json());
+      const d = r?.data || {};
+      const evs = d.events || [], ints = d.internships || [];
+      if (!evs.length && !ints.length) { el.innerHTML = 'No active recommendations right now.'; return; }
+      const evHtml = evs.map(e => `<div class="d-flex justify-content-between align-items-center border-bottom py-1"><span><strong>${esc(e.title)}</strong> <span class="badge bg-light text-dark border">${e.match_score}% match</span> <span class="text-muted">(${esc(e.reason)})</span></span><a href="competition?event=${encodeURIComponent(e.event_id)}&register=1&share=normal" class="btn btn-xs btn-outline-primary py-0 px-2">View</a></div>`).join('');
+      const intHtml = ints.map(i => `<div class="d-flex justify-content-between align-items-center border-bottom py-1"><span><i class="bi bi-briefcase me-1 text-primary"></i><strong>${esc(i.title)}</strong> (${esc(i.domain||'Internship')})</span><a href="internship" class="btn btn-xs btn-outline-secondary py-0 px-2">Explore</a></div>`).join('');
+      el.innerHTML = evHtml + intHtml;
+    } catch { el.innerHTML = 'Recommendations unavailable right now.'; }
+  }
+
+  async function loadReferrals() {
+    try {
+      const res = await fetch(API + '/referrals/me', { headers });
+      const j = await res.json();
+      if (!j || !j.success) return;
+      const d = j.data || {};
+      const linkBox = document.getElementById('ref-link-box');
+      if (linkBox) {
+        if (d.official_id) {
+          const stuUrl = d.student_join_url || d.share_link;
+          const evUrl = d.event_share_url || d.share_link;
+          const shareText = encodeURIComponent('Join AISU4India Student Membership using my official referral link: ' + stuUrl);
+          const shareUrl = encodeURIComponent(stuUrl);
+          const wa = 'https://wa.me/?text=' + shareText;
+          const tg = 'https://t.me/share/url?url=' + shareUrl + '&text=' + encodeURIComponent('Join AISU4India Student Membership');
+          const tw = 'https://twitter.com/intent/tweet?text=' + shareText;
+          const fb = 'https://www.facebook.com/sharer/sharer.php?u=' + shareUrl;
+          const li = 'https://www.linkedin.com/sharing/share-offsite/?url=' + shareUrl;
+          const evLinks = (d.paid_events || []).map(ev => `<div class="small d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-1 mt-1"><span><strong>${esc(ev.title)}</strong> (₹${ev.fee_amount} · ${ev.commission_pct}% · Regs: ${ev.total_registrations||0} / Elig: ${ev.eligible_registrations||0} · Earned: ₹${ev.total_earned||0})</span><div class="d-flex gap-1"><a href="${esc(ev.share_url)}" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-2">Open</a><button class="btn btn-xs btn-outline-dark py-0 px-2" onclick="navigator.clipboard?.writeText('${esc(ev.share_url)}');alert('Event referral link copied!');">Copy</button></div></div>`).join('');
+          linkBox.innerHTML = `<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div class="flex-fill" style="min-width:240px;">
+              <div class="fw-700 text-dark">Your Official Referral ID: <code>${esc(d.official_id)}</code></div>
+              <div class="small mt-1"><strong>Student Membership Form:</strong> <a href="${esc(stuUrl)}" target="_blank">${esc(stuUrl)}</a> <button class="btn btn-xs btn-outline-dark py-0 px-2 ms-1" onclick="navigator.clipboard?.writeText('${esc(stuUrl)}');alert('Student referral link copied!');">Copy</button></div>
+              <div class="small text-muted mt-1">Student Membership Commission Rate: <strong>${esc(d.student_pct || 0)}%</strong></div>
+              ${evLinks || '<div class="small text-muted mt-1">No active paid events right now. Free events do not generate referral earnings.</div>'}
+            </div>
+            <div class="d-flex gap-1 flex-wrap">
+              <button class="btn btn-sm btn-dark" onclick="navigator.clipboard?.writeText('${esc(stuUrl)}');alert('Referral link copied!');"><i class="bi bi-clipboard me-1"></i>Copy</button>
+              <a class="btn btn-sm btn-success" href="${esc(wa)}" target="_blank" rel="noopener" title="Share on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+              <a class="btn btn-sm btn-info text-white" href="${esc(tg)}" target="_blank" rel="noopener" title="Share on Telegram"><i class="bi bi-telegram"></i></a>
+              <a class="btn btn-sm btn-outline-dark" href="${esc(tw)}" target="_blank" rel="noopener" title="Share on X"><i class="bi bi-twitter-x"></i></a>
+              <a class="btn btn-sm btn-primary" href="${esc(fb)}" target="_blank" rel="noopener" title="Share on Facebook"><i class="bi bi-facebook"></i></a>
+              <a class="btn btn-sm btn-outline-primary" href="${esc(li)}" target="_blank" rel="noopener" title="Share on LinkedIn"><i class="bi bi-linkedin"></i></a>
+            </div>
+          </div>`;
+        } else {
+          linkBox.innerHTML = '<span class="text-warning fw-600">Your official referral ID will be enabled automatically once your Student/Primary Membership ID is issued.</span>';
+        }
+      }
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('ref-pay-status', d.payment_status || 'Not Eligible');
+      setT('ref-total', d.total_referrals ?? 0);
+      setT('ref-eligible', d.eligible_registrations ?? 0);
+      setT('ref-blocks', d.completed_blocks ?? 0);
+      setT('ref-rem', (d.remaining_toward_next ?? 0) + ' / 100');
+      setT('ref-calc', '₹' + (d.total_commission_earned ?? 0));
+      setT('ref-payable', '₹' + (d.payable_commission ?? 0));
+      setT('ref-paid', '₹' + (d.total_paid ?? 0));
+      setT('ref-out', '₹' + (d.outstanding_payable ?? 0));
+      const pct = Math.min(100, (d.remaining_toward_next ?? 0));
+      const bar = document.getElementById('ref-progress');
+      if (bar) bar.style.width = pct + '%';
+      setT('ref-progress-note', `${d.remaining_toward_next ?? 0} / 100 eligible registrations in current block (${d.needed_for_next_block ?? 100} more needed to unlock next payable block)`);
+      const pb = document.getElementById('ref-payouts-body');
+      const payouts = d.payouts || [];
+      if (pb) pb.innerHTML = payouts.length ? payouts.map(p => `<tr><td>${esc(fmtDate(p.payment_date))}</td><td><code>${esc(p.payment_ref)}</code></td><td>${esc(p.payment_mode||'—')}</td><td class="fw-700">₹${esc(p.amount_paid)}</td><td>${pill(p.status||'paid')}</td></tr>`).join('') : '<tr><td colspan="5" class="text-muted text-center py-3">No payouts yet.</td></tr>';
+    } catch (e) {}
+  }
+
+  try {
+    await Promise.all([loadMembership(), loadRegistrations(), loadMyCerts(), loadPoints(), loadAwards(), loadNotifications(), loadAvailableEvents(), loadMySubmissions(), ...(isStudentRole ? [loadReferrals()] : []), loadAiRecommendations()]);
+    document.getElementById('acct-status').style.display = 'none';
+    document.getElementById('acct-wrap').style.display = 'block';
+    if (user.must_change_password) {
+      showToast('Security notice: Please update your temporary password under Notifications & Security.', 'warning', 7000);
+    }
+  } catch (e) {
+    document.getElementById('acct-status').textContent = 'Could not load your account. Please refresh and try again.';
+  }
+})();
+</script>
+<script src="js/aisu-ai-widget.js"></script>
+<script src="js/aisu-notifications.js?v=20261223"></script>
+<script src="js/aisu-chat.js?v=20261224"></script>
+
+<script>
+/* Guard: remove a stuck modal backdrop so the page never stays blocked. */
+(function () {
+  function cleanStuckBackdrop() {
+    if (document.querySelector('.modal.show')) return;
+    var bds = document.querySelectorAll('.modal-backdrop');
+    if (bds.length) bds.forEach(function (b) { b.remove(); });
+    if (document.body.classList.contains('modal-open') || document.body.style.overflow === 'hidden') {
+      document.body.classList.remove('modal-open');
+      document.body.style.removeProperty('overflow');
+      document.body.style.removeProperty('padding-right');
+    }
+  }
+  document.addEventListener('hidden.bs.modal', function () { setTimeout(cleanStuckBackdrop, 50); }, true);
+  setInterval(cleanStuckBackdrop, 1500);
+})();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.AISUChat) setTimeout(function () {
+    var b = document.getElementById('aisu-chat-launcher');
+    if (b) b.title = 'AISU Chat (WhatsApp-style messages)';
+  }, 800);
+});
+</script>
+
+<style>
+body.dark-mode { background:#0f172a !important; color:#e2e8f0 !important; }
+body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode h5, body.dark-mode h6, body.dark-mode .h1, body.dark-mode .h2, body.dark-mode .h3, body.dark-mode .h4, body.dark-mode .h5, body.dark-mode .h6 { color:#e2e8f0 !important; }
+body.dark-mode #acct-main, body.dark-mode #main-content { background:#0f172a !important; }
+body.dark-mode .acct-topbar, body.dark-mode .topbar { background:#1e293b !important; border-color:#334155 !important; color:#e2e8f0 !important; }
+body.dark-mode .topbar-title, body.dark-mode .acct-value, body.dark-mode .stat-value, body.dark-mode .section-header h5, body.dark-mode .text-dark { color:#e2e8f0 !important; }
+body.dark-mode .acct-card, body.dark-mode .kpi-card, body.dark-mode .card, body.dark-mode .modal-content, body.dark-mode .content-card, body.dark-mode .stat-card, body.dark-mode .list-group-item { background:#1e293b !important; color:#e2e8f0 !important; border-color:#334155 !important; }
+body.dark-mode .acct-label, body.dark-mode .stat-label, body.dark-mode .text-muted, body.dark-mode .text-secondary { color:#94a3b8 !important; }
+body.dark-mode .bg-white, body.dark-mode .bg-light { background:#1e293b !important; color:#e2e8f0 !important; }
+body.dark-mode .badge.bg-light { background:#334155 !important; color:#e2e8f0 !important; }
+body.dark-mode table { color:#e2e8f0 !important; }
+body.dark-mode table thead th, body.dark-mode .table thead th { background:#334155 !important; color:#e2e8f0 !important; border-color:#475569 !important; }
+body.dark-mode table tbody td, body.dark-mode .table tbody td { border-color:#334155 !important; color:#e2e8f0; }
+body.dark-mode .form-control, body.dark-mode .form-select { background:#0f172a !important; color:#e2e8f0 !important; border-color:#334155 !important; }
+body.dark-mode .form-label, body.dark-mode label { color:#cbd5e1; }
+body.dark-mode .btn-outline-secondary { color:#cbd5e1 !important; border-color:#475569 !important; }
+body.dark-mode .btn-light { background:#334155 !important; color:#e2e8f0 !important; border-color:#475569 !important; }
+body.dark-mode .dropdown-menu { background:#1e293b !important; border-color:#334155 !important; }
+body.dark-mode .dropdown-item { color:#e2e8f0; }
+body.dark-mode .dropdown-item:hover { background:#334155; }
+body.dark-mode .modal-header, body.dark-mode .modal-footer { border-color:#334155 !important; }
+body.dark-mode .alert-info { background:#0c4a6e !important; color:#e0f2fe !important; }
+body.dark-mode .alert-warning { background:#78350f !important; color:#fef3c7 !important; }
+body.dark-mode .alert-success { background:#14532d !important; color:#dcfce7 !important; }
+body.dark-mode .alert-danger { background:#7f1d1d !important; color:#fee2e2 !important; }
+body.dark-mode .border, body.dark-mode .border-top, body.dark-mode .border-bottom { border-color:#334155 !important; }
+body.dark-mode [style*="color:#0f172a"], body.dark-mode [style*="color:#111"], body.dark-mode [style*="color:#000"], body.dark-mode [style*="color:#333"] { color:#e2e8f0 !important; }
+body.dark-mode [style*="color:#475569"], body.dark-mode [style*="color:#334155"], body.dark-mode [style*="color:#64748b"] { color:#cbd5e1 !important; }
+body.dark-mode [style*="background:#f"], body.dark-mode [style*="background:#fff"], body.dark-mode [style*="background: #fff"] { background:#1e293b !important; }
+</style>
+<script>
+function toggleDarkMode(){ var b=document.body; var on=b.classList.toggle('dark-mode'); localStorage.setItem('aisu_dark_mode', on?'1':'0'); var btn=document.getElementById('dark-mode-btn'); if(btn) btn.innerHTML = on?'<i class="bi bi-sun me-1"></i>Light':'<i class="bi bi-moon-stars me-1"></i>Dark'; }
+(function(){ if(localStorage.getItem('aisu_dark_mode')==='1'){ document.body.classList.add('dark-mode'); var btn=document.getElementById('dark-mode-btn'); if(btn) btn.innerHTML='<i class="bi bi-sun me-1"></i>Light'; } })();
+</script>
+
+<script src="js/aisu-consent.js?v=20261227"></script>
+</body>
+</html>

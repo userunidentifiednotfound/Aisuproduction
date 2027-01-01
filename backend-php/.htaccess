@@ -1,0 +1,15 @@
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Block direct access to backend internals and secrets
+<FilesMatch "^(\.env|env|config\.php|db\.php|utils\.php|rbac\.php|jwt_handler\.php|email_service\.php|sms_service\.php|razorpay_helper\.php|points_lib\.php|scheduler\.php|cron_.*\.php|seed_.*\.php|schema.*\.sql|composer\.(json|lock)|.*\.(sql|log|md|bat|ini|bak))$">
+    Require all denied
+</FilesMatch>
+
+# Route handlers are only reachable through index.php
+<IfModule mod_rewrite.c>
+    RewriteRule ^routes/ - [F,L]
+    RewriteRule ^vendor/ - [F,L]
+</IfModule>
